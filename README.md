@@ -16,7 +16,7 @@ and Claude Code.
 
 | Document | Purpose |
 | --- | --- |
-| [Implementation plan](docs/development/IMPLEMENTATION-PLAN.md) | M00-M11 tasks, dependencies, proposed files, tests, and acceptance checks |
+| [Implementation plan](docs/development/IMPLEMENTATION-PLAN.md) | Five phases from M00 to M13, dependencies, screen layouts and acceptance checks |
 | [Requirements and decisions](docs/development/DECISIONS.md) | User requirements, proposed defaults, and decisions still to resolve |
 | [Session handoff](docs/development/SESSION-HANDOFF.md) | Current progress and the next concrete action |
 | [Change registry](docs/change-registry/INDEX.md) | Reasons for changes, implementation evidence, and integration history |
@@ -33,13 +33,11 @@ The proposed first version focuses on:
 - Handling repeated and overlapping imports without losing legitimate purchases.
 - Saving locally with backup and restore.
 
-The proposed stack is Python, Streamlit, and SQLite in a separate
-`finance_app/` directory. **That directory and stack are planning choices, not an
-existing runnable application.** Resolve the outstanding decisions in
-[DECISIONS.md](docs/development/DECISIONS.md) before dependent implementation.
-
-PDF/OCR, automatic bank connections, extensive dashboards, and separate partner
-access are deferred proposals. No legacy database migration is currently in scope.
+The proposed Windows app uses .NET, WPF and encrypted SQLite under
+`finance_app/`. Both partners work offline and sync approved changes locally.
+The desktop release includes private profiles, budgets, dashboards and joint
+settlement approval. Offline iPhone and Android companions follow later.
+PDF/OCR, direct bank connections and legacy database migration are outside this release.
 
 ## Existing implementation: legacy reference
 

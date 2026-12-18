@@ -1,9 +1,9 @@
 ---
 id: FIN-20261010-excel-mvp-b7e2
 title: Reliable Excel-first replacement
-status: planned
+status: in_progress
 created: 2026-10-10
-updated: 2026-10-10
+updated: 2026-12-18
 depends_on: []
 related: [FIN-20261010-registry-a4d1]
 target_version: null
@@ -18,13 +18,85 @@ Maintained context: [START-HERE](../../development/START-HERE.md), [DECISIONS](.
 
 ## Scope and decisions
 
+Suggest recurring expenses from history, confirm once and ask again only for changes or ambiguity. Apply APP7 to each legally dependent calculation using official Israeli sources applicable on the relevant date. Record effective dates and distinguish provider terms and household choices.
+
+Use the active budget cycle for both spending figures. Show a separate rolling 30-day outlook highlighting payments beyond the cycle.
+
+Show both amounts remaining after mandatory payments and after additional planned savings and emergency reserves. Use verified balances and distinguish planned reserves from bills.
+
+Automatically encrypt local backups of the database, decisions and archived originals. Offer a second encrypted copy to a user-selected destination.
+
+Automatically archive successfully imported Inbox originals in an organised, encrypted local archive. Leave external originals untouched. The approved APP1 exception permits bank account and card identifiers only within encrypted originals. Keep them out of the database, logs, generated filenames, reports and code. Other APP1 restrictions remain.
+
+Monitor only a dedicated local Finance Inbox outside cloud sync. Accept drag and drop from other locations without monitoring those folders.
+
+The shared dashboard includes combined income, spending, savings and available money alongside shared finances. Keep individual transactions in personal views.
+
+Manual partner reports default to the user's half. Remember the usual format, allow switching to full shared cost and preview the calculation before saving.
+
+For each discrepancy after settlement, let the user carry the difference forward, reopen the original period or waive the difference. Preserve the original settlement and the decision history.
+
+Partner statements and confirmed shared totals both support settlement. Mark incomplete breakdowns and reconcile later details against the same period without double-counting.
+
+Confirmed 2026-12-18. Guide the entire monthly process and remember progress. Open provider sites with date and format guidance. The user signs in and downloads statements. Detect and import supported downloads locally without handling credentials. Keep household data private.
+
 User requirements: local PC use, manually uploaded Excel exports, reliability, partner balance, modularity for future expansion, and maintained change history.
 
 Proposed smallest scope: issuer-specific adapters, import preview/validation, persistent source-linked transactions, duplicate review, confirmed expense allocations, repayments, opening balance, a simple balance breakdown/export, and backup/restore. Later issuer layouts serving this same active outcome extend this entry.
 
-Proposed but not yet accepted: Python/Streamlit/SQLite replacement stack, 50/50 suggested splits, installments shared as billed, one initial settlement currency, exact replacement directory, and implementation sequence. Preserve original data and legacy code. PDFs, OCR, bank scraping, AI categorization, extensive dashboards, and separate partner login are deferred proposals.
+Both partners have private profiles and can explicitly share selected information. Keep unshared personal details off the other phone.
+
+Proposed but not yet accepted: self-contained .NET/WPF with encrypted SQLite, exact replacement directory, and implementation sequence. Preserve original data and legacy code. PDFs, OCR, bank scraping, AI categorization and extensive dashboards are deferred proposals.
 
 ## Acceptance checks
+
+- Approve different settlement revisions offline. Sync must not combine those approvals. Finalise once both approve the same revision and preserve the amount due until repayment.
+
+- Make independent offline changes on both PCs and reconnect twice. Verify identical shared balances, no duplicate payments, no private statement transfer and visible conflicts for competing edits.
+
+- Persist each partner's setup choices for income, spending, savings and balances. Require both approvals and verified coverage per combined figure. Check that withheld balances cannot be reconstructed from available-money calculations.
+
+- Retry an interrupted phone upload without duplicating entries. Flag possible matches across phones and statements for review. Keep unconfirmed captures separate from confirmed balances.
+
+- After local sync, review the encrypted phone copy with the PC off. Interrupt the next sync and verify the last complete copy and its last successful sync time remain intact.
+
+- Verify equivalent embedded and separately billed conversion fees yield identical ILS settlements. Pending foreign charges cannot create confirmed obligations.
+
+- Quick and detailed splits yield the same partner share for the same personal portion. Require parts to sum to the original charge and count the payment once.
+
+- A confirmed recurring schedule can suggest but cannot approve new classifications. Confirm selected rows together and verify unselected suggestions remain pending and reimport preserves decisions.
+
+- Import overlapping reconciliation records and statements in either order. Verify searchable history counts each expense once and only outstanding obligations and credits carry forward. Flag conflicts without reopening settled charges.
+
+- During setup, match existing instalments against prior reconciliation and ask only about unclear cases. Reopen and reimport overlapping statements. Verify that decisions persist, remaining payments stay visible and settled charges do not recur.
+
+- For an ordinary card purchase on the 8th paid on the 15th, record spending in the earlier budget cycle and cash flow in the later one. Match the debit without duplicating spending.
+
+- Verify unchanged recurrence requires no repeated approval and uncertain amounts stay outside verified totals. Test legal rule boundaries and flag unsupported cases.
+
+- On the 9th with a cycle ending on the 10th, a bill due on the 12th appears only in the outlook. A bill due on the 10th appears in both views without a second deduction.
+
+- Count each unpaid commitment once. Verify that savings already transferred out of included balances are not deducted again.
+
+- Restore an external backup on a clean machine without the original PC. Verify balances, pending decisions and archived evidence. Test local backup with the external destination offline.
+
+- Simulate an interrupted archive. Preserve the Inbox original until the archive is verified and retry without duplicating transactions. External files remain unchanged.
+
+- Import a statement through the Inbox and drop the same file again. Verify one set of transactions and no added watch locations.
+
+- With partial statement coverage, show only verified household metrics. Mark unsupported totals incomplete without estimates or zero substitution. A confirmed shared total still permits settlement.
+
+- Verify the shared overview shows combined figures without exposing individual transaction details. A shared expense total alone cannot establish combined income.
+
+- Enter a share and its equivalent full cost in separate scenarios. Verify identical obligations, a visible format choice and a correct preview after restart.
+
+- Complete a new settlement with a pending historical correction. Exclude it from the amount due and verify it remains visible for later review after restart.
+
+- Test each correction choice separately. A repeated import cannot apply a correction twice or restore a waived charge.
+
+- Settle using a confirmed partner total, then import matching details. The breakdown gains detail and the balance stays unchanged.
+
+- Interrupt collection and resume with missing coverage visible. Detect a supported download once and preserve earlier review decisions on repeat imports.
 
 - Supported layouts match manually checked source rows and available totals.
 - Repeated and overlapping imports do not change obligations or overwrite decisions; two legitimate identical purchases remain distinct.
@@ -36,9 +108,13 @@ Proposed but not yet accepted: Python/Streamlit/SQLite replacement stack, 50/50 
 
 ## Code plan
 
-The [implementation roadmap](../../development/IMPLEMENTATION-PLAN.md) defines M00-M11, concrete proposed paths, shared interfaces, dependencies, acceptance cases, validation commands, and task checklists. Its proposed `finance_app/` Python/Streamlit/SQLite layout is conditional on D01/D02 in DECISIONS. Keep tasks under this existing intent. M00 resolves the minimum design and samples; M01-M11 cover the isolated package, calculator, readers/adapters, storage, deduplication, review/repayments, UI, recovery, and end-to-end verification. No legacy data migration is in scope.
+The [implementation roadmap](../../development/IMPLEMENTATION-PLAN.md) covers M00–M13, including M10A–M10C. Windows acceptance precedes mobile. Preserve the existing application and do not migrate its database.
 
 ## Implementation and evidence
+
+2026-12-18 planning verification on master c9f3dd3 plus uncommitted documentation edits. PowerShell checked local Markdown link targets using Test-Path across seven changed documents and asserted the ordered list of 16 unchecked tasks and five phase headings. The saved planning Page contained the same task sequence. git diff --check passed. No application checks were run.
+
+2026-12-18. Planning only on master at c9f3dd3 plus working-tree edits. Revised roadmap, decisions, start guide, README, index and handoff. Reviewed two historical summaries and workbook structures privately. Layout mappings and actual balances remain unverified. Earlier checks apply only to the prior roadmap.
 
 Application implementation not started. Planning documentation delivered on 2026-10-10. A Python standard-library check of eight documentation files passed: local Markdown links, balanced fences, no conflict markers, M00-M11 task identity, acyclic task dependencies, R01-R09 and D01-D11 coverage, both tools' START-HERE routing, and no falsely checked application tasks. `git diff --check` reported no whitespace errors in tracked changes; these new documents remain untracked. Validation applies to the current documentation working tree, not an application revision. No acceptance tests run for the replacement. Earlier read-only inspection identified potential legacy reuse and correctness concerns; no claim is made that the old application works or that a rewrite is already complete.
 
@@ -48,13 +124,85 @@ Implementation commits, PR, target branch, merge, release, target app version: u
 
 Planning-document integration: branch `codex/finance-roadmap-registry`, requested PR base `master` (2026-10-10). This integrates the roadmap only; application implementation remains planned. Commit and PR evidence will be recorded when available.
 
-Planning evidence now available: commit `f917d99`, pushed on that branch; [PR #2](https://github.com/LizaFridman/Finance/pull/2), open against `master`. No app code, merge, or release is implied.
+Git history shows planning [PR #2](https://github.com/LizaFridman/Finance/pull/2) merged at 689d4e2. This is documentation history only.
 
 ## Next action and blockers
 
-Start at M00 in the roadmap: resolve the design choices needed for the next task and inventory representative original Excel exports, preferably overlapping examples, without committing financial data. Independent design and synthetic calculator examples can proceed without real statements once relevant policies are resolved. Actual-format importer acceptance requires representative files and expected results. Read the maintained session handoff before continuing.
+Await explicit approval of the revised plan. Then begin M00 with the agreed APP1 exception, technical checks and anonymous issuer layout inventory. Read the current session handoff.
 
 ## History
+
+- 2026-12-18. Consolidated the five phases under this active intent so the two-PC workflow, desktop release criteria and later phone work have one sequence.
+
+- 2026-12-18. Either partner may record repayments immediately. Retain attribution and allow later disputes. Test duplicate offline entries and subsequent bank matches.
+
+- 2026-12-18. Both partners must independently approve the same monthly settlement calculation.
+
+- 2026-12-18. Approved independent offline desktops with automatic local sync and conflict review. Settlement approval remains open.
+
+- 2026-12-18. Partners use separate computers. Plan for separate private Inboxes and a shared balance that converges after repeated sync without copying private statements.
+
+- 2026-12-18. User delegated interface choice based on usability and reliability. Recommend an independent self-contained .NET/WPF desktop app over the earlier Streamlit proposal. No prototype or comparative reliability tests yet.
+
+- 2026-12-18. Excel exports cover all required providers. Read-only signature checks found seven ZIP-based .xlsx files and one .xls with HTML markup. Layouts and financial contents remain unverified.
+
+- 2026-12-18. Deliver the complete Windows monthly workflow first. Both profiles must work without phones. Mobile review, capture and sync follow later.
+
+- 2026-12-18. Each partner chooses which totals to share during setup. Keep preferences until changed.
+
+- 2026-12-18. The user chose separate private profiles with optional sharing for both partners.
+
+- 2026-12-18. Sync on opening either phone app at home. Preserve pending entries and retry on the next open if the desktop is unavailable.
+
+- 2026-12-18. Target one iPhone and one Android phone. Test pending capture recovery after restart and low storage on both.
+
+- 2026-12-18. Both partners can capture cash expenses, repayments, notes and classifications offline for confirmation after local sync.
+
+- 2026-12-18. Chose encrypted offline copies with local synchronisation for both phones.
+
+- 2026-12-18. Both partners need mobile review alongside desktop management. Revisit desktop-only access assumptions without assuming cloud hosting.
+
+- 2026-12-18. Confirmed ILS settlement using actual charges including attributable fees once.
+
+- 2026-12-18. Chose quick personal amount entry with optional category detail for mixed purchases.
+
+- 2026-12-18. Use prior classifications as suggestions only. Require explicit individual or batch approval for new transactions.
+
+- 2026-12-18. Import historical records for search and analysis while preserving agreed settlements as closed.
+
+- 2026-12-18. Chose one-time guided review for existing instalments to avoid reconstructing settled items every month.
+
+- 2026-12-18. D05 now recognises full spending and settlement at purchase. Later instalments affect cash flow only.
+
+- 2026-12-18. Use purchase dates for ordinary card spending and payment dates for cash flow and obligations.
+
+- 2026-12-18. Confirmed recurring detection with one approval and change monitoring. Reaffirmed APP7 for financial calculations.
+
+- 2026-12-18. Chose a separate 30-day outlook to reveal commitments just beyond the budget boundary.
+
+- 2026-12-18. Selected both spending figures so the household can see the effect of savings and reserves.
+
+- 2026-12-18. Selected automatic encrypted local backups with an optional external copy for recovery.
+
+- 2026-12-18. Approved the narrow encrypted-originals exception for audit evidence. The rule file remains unchanged during planning.
+
+- 2026-12-18. Chose automatic private archiving to retain evidence without manual filing. No files moved or privacy rules changed.
+
+- 2026-12-18. Chose a private Inbox plus drag and drop for occasional imports from elsewhere.
+
+- 2026-12-18. The user chose verified household figures only. Missing statements must remain visible without blocking supported settlements.
+
+- 2026-12-18. Extended the overview to combined household financial health while preserving transaction privacy.
+
+- 2026-12-18. Remember the usual partner reporting format to avoid repeated arithmetic and accidental double splitting.
+
+- 2026-12-18. Pending historical corrections must stay visible with reminders while current settlements proceed independently.
+
+- 2026-12-18. The user chose individual review because a single correction policy need not fit every discrepancy.
+
+- 2026-12-18. Accepted flexible partner reporting so a missing detailed export does not delay settlement.
+
+- 2026-12-18. Extended planning to cover guided downloads and automatic local import because remembering sources, selecting periods and organising files create recurring work. No implementation or bank access.
 
 - 2026-10-10: Consolidated the initial finance-app request, Gemini-plan review, Excel-first narrowing, and fresh-start discussion into one planned intent. Recommendations are explicitly separated from user requirements.
 - 2026-10-10: Extended this active intent at the user's request with a full M00-M11 task breakdown, decisions ledger, shared session instructions and handoff. Both Codex and Claude Code are routed to the same maintained documents; Gemini plans are now historical references read only for a specific gap. Application status remains planned because the implementation has not begun.

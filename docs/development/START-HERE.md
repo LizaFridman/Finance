@@ -1,6 +1,6 @@
 # Start here: Finance replacement
 
-This is the shared entry point for future Codex and Claude Code sessions. It consolidates the conversation and Gemini proposals as of 2026-10-10. The application replacement is not implemented. The existing .NET/React application is an unverified reference, not a tested foundation or a migration source.
+This is the shared entry point for Codex and Claude Code. The 2026-12-18 roadmap covers the two-PC Windows release and later phone companions. Check the handoff for approval status. The replacement is unimplemented. Preserve the unverified legacy application and its database.
 
 ## Reading order
 

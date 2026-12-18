@@ -1,12 +1,12 @@
 # Finance requirements and decisions
 
-Last updated: 2026-10-10. This document is sufficient project context without the original chat. No real financial values are recorded here.
+Last updated: 2026-12-18. This document is sufficient project context without the original chat. No real financial values are recorded here.
 
 ## Confirmed user requirements
 
 | ID | Requirement | Owning tasks |
 | --- | --- | --- |
-| R01 | App runs privately on the user's Windows PC; Codex and Claude Code can maintain its repository | M01, M10, M11 |
+| R01 | App runs privately on two independent Windows PCs; Codex and Claude Code can maintain its repository | M01, M10, M11 |
 | R02 | Manual imports may occur monthly, quarterly, half-yearly, or irregularly; periods may overlap | M03-M06 |
 | R03 | Needed reports can be provided as Excel exports; issuers use different Hebrew/English layouts | M03, M04, M08 |
 | R04 | Prioritize reliable shared-expense identification/review and an explainable amount owed between partners | M02, M07, M09 |
@@ -14,7 +14,7 @@ Last updated: 2026-10-10. This document is sufficient project context without th
 | R06 | Existing implementation is untested; user is considering a fresh replacement rather than debugging it | M00, M01 |
 | R07 | Keep versioned reasons, tasks, tests, integration history, and session continuity shared across both coding tools | All tasks |
 | R08 | Extend an active entry covering the same intent instead of creating a duplicate | All tasks |
-| R09 | Partner statement uploads and broader financial graphs are future enhancements; original personal-finance goal remains relevant | M00, M08, deferred backlog |
+| R09 | Both partners can import statements or confirm a shared total. Include household and personal dashboards in the desktop release. | M08–M11 |
 
 ## Proposed design baseline
 
@@ -23,22 +23,32 @@ The roadmap below is concrete under these proposals, but documenting it is not e
 | ID | Proposal | Status | Needed before |
 | --- | --- | --- | --- |
 | D01 | Build independently in `finance_app/`; preserve legacy code and do not migrate its database | Proposed | M01 |
-| D02 | Python, Streamlit, SQLite; local deterministic spreadsheet readers; pytest tests; no runtime AI calls | Proposed | M01 |
-| D03 | Start with original issuer `.xlsx` exports; add binary `.xls`, HTML-disguised `.xls`, or `.xlsm` only when supplied layouts require them | Proposed; exact formats unknown | M03/M04 |
-| D04 | Suggest 50/50 but require explicit confirmation; support personal, percentage, fixed, and partly shared allocations | Proposed | M02/M07 |
-| D05 | Split actual billed installments; preserve installment metadata and all charges | Proposed | M02/M04 |
-| D06 | Use one configured settlement currency; use actual billed amount in it; keep other currencies unresolved rather than auto-convert | Proposed; currency not selected | M02/M04 |
-| D07 | User chooses ledger start date and agreed opening balance; zero is allowed only when explicitly chosen | Proposed; values private | M07 |
+| D02 | Self-contained .NET/WPF, encrypted SQLite, local deterministic readers, no runtime AI calls | Proposed | M01 |
+| D03 | Excel exports cover all required providers. Detect actual formats including HTML-labelled .xls. Validate issuer layouts before claiming support. | Excel-only desktop scope accepted | M03/M04 |
+| D04 | Enter the personal portion, split the remainder equally and allow optional category detail. Confirm classifications individually or in batches. | Accepted 2026-12-18 | M02/M07 |
+| D05 | Recognise the full purchase and agreed partner share at purchase. Track instalments as cash commitments and payments without repeating spending or settlement. | Accepted 2026-12-18 | M02/M04 |
+| D06 | Settle in ILS using confirmed billed charges plus attributable fees counted once. Retain original currency and amount. Keep unconfirmed charges pending. | Accepted 2026-12-18 | M02/M04 |
+| D07 | Import searchable historical records. Use the latest agreed reconciliation for the opening position, carrying only outstanding obligations and credits. Preserve closed settlements. | Accepted 2026-12-18; values private | M07 |
 | D08 | Positive balance means partner owes user; negative means user owes partner; show direction in words | Proposed | M02 |
-| D09 | Minimal UI: Import, Review, Balance; CSV breakdown; charts deferred | Proposed | M09 |
-| D10 | Partner-paid expenses may be entered manually before partner imports; imported account ownership remains in the schema | Proposed | M02/M07 |
-| D11 | Data in a dedicated local user-data directory, outside Git; loopback binding; local backup and restore | Proposed | M05/M10 |
+| D09 | Deliver the complete Windows monthly workflow first, including dashboards, guided import, review, budgeting, settlement and backup. Add mobile review, capture and sync afterwards. | Delivery order accepted | M09–M11 |
+| D10 | Support both partners’ imports and confirmed summaries. Default to My half, remember the format, preview before saving and reconcile later detail without double counting. | Accepted | M07/M08 |
+| D11 | Keep data local outside Git. Support one iPhone and one Android phone for encrypted offline review and capture of cash expenses, repayments, notes and classifications. Sync automatically on opening at home when the paired desktop is reachable. | Accepted | M12/M13 |
+| D12 | Both desktops work independently offline. Automatically sync approved household changes at home when both are reachable. Preserve conflicts for review. Neither PC is primary. | Accepted | M10A |
+| D13 | Finalise a monthly settlement only after both partners approve the same calculation. Track payments separately. | Accepted | M10B |
+| D14 | Either partner can record a repayment with immediate local effect. Sync the change, preserve attribution and allow later disputes without changing the agreed settlement. | Accepted | M10B |
 
 For an accepted decision, replace its Status with `Accepted YYYY-MM-DD` and record the actual user instruction or authorized engineering rationale. If the stack or layout differs, revise affected task paths and commands before coding; do not maintain two competing implementation plans.
 
+## Additional confirmed requirements
+
+- **Privacy.** Separate private profiles. Each independently opts in per measure at setup. Share combined income, spending, savings and balances only with both approvals and verified coverage. Explain inference risk. Never substitute estimates or zero.
+- **Collection.** Guided provider downloads, private Inbox and drag and drop. Archive imported Inbox originals locally with encryption. Preserve external originals. The approved APP1 exception covers embedded bank and card identifiers in encrypted originals only. Apply through Finance Reflect before handling real archives. Back up locally with an optional encrypted external copy.
+- **Review.** Confirm all suggested classifications individually or in batches. Confirm schedules once and monitor changes. Keep one-time decisions on prior instalments. Corrections can be carried forward, reopened or waived individually. Pending historical corrections stay visible without blocking the current settlement.
+- **Dashboard.** Use the active budget cycle for verified balances after bills and after additional savings and emergency reserves. Separately highlight the rolling 30-day outlook. Preserve FIN1–FIN9 and APP1–APP9 in [project rules](../rules/RULES.md).
+
 ## Proposed financial contract
 
-Accounts identify owner, institution, currency, and an internal account ID. Institution alone is not an account ID. Imported movements use signed integer minor units: outflows negative, inflows positive. Preserve source text, transaction/posting dates, native identifiers, billed/original amounts, and source references independently of review decisions.
+Accounts identify owner, institution, currency, and an internal account ID. Institution alone is not an account ID. Imported movements use signed integer minor units: outflows negative, inflows positive. Preserve permitted source descriptions, transaction/posting dates, permitted transaction references, billed/original amounts, and source references independently of review decisions.
 
 For each confirmed expense, allocated amounts add up exactly to its expense total. Use Decimal or rational percentages and a documented deterministic rounding rule. Track payer separately from beneficiary. An unknown allocation is not personal and is not zero.
 
@@ -55,7 +65,7 @@ Only confirmed, valid allocations enter the confirmed balance. Show unresolved r
 ## Architecture constraints
 
 - Parsing identifies source values; it does not assign shared-expense ownership by inference.
-- Domain calculations are independent of Streamlit, file formats, and SQL.
+- Domain calculations are independent of the desktop UI, file formats, and SQL.
 - Issuer adapters consume workbook cells and emit one canonical parse result.
 - Staging/validation and duplicate review precede atomic import confirmation.
 - A source file can provide repeated evidence of one transaction. User decisions survive reimport.
@@ -67,14 +77,16 @@ Only confirmed, valid allocations enter the confirmed balance. Show unresolved r
 
 Historical sources: `Gemini Plan/personal_finance_tracker_master_plan_task_list.md` and `session_2.md` through `session_5.md`.
 
-Retained proposals: local SQLite storage; modular adapters; a common transaction model; remembered review rules; a small Streamlit interface if D02 is accepted.
+Retained proposals: local SQLite storage; modular adapters; a common transaction model; history-based suggestions with explicit approval.
 
-Changed: Excel first instead of PDF/XML; account-aware duplicate review instead of unconditional date/amount/merchant deduplication; allocation-aware debt formula instead of subtracting all partner-paid expenses; settlements and provenance added; graphs delayed. No Claude subscription or tool-specific plugin is a runtime dependency of the app.
+Changed: Excel first instead of PDF/XML; account-aware duplicate review instead of unconditional date/amount/merchant deduplication; allocation-aware debt formula instead of subtracting all partner-paid expenses; settlements and provenance added; combined household measures included. No Claude subscription or tool-specific plugin is a runtime dependency of the app.
 
 ## Deferred backlog, not scheduled work
 
-PDF/OCR/XML adapters; automatic bank connections; AI suggestions; full partner imports and separate access controls; broad income/spending/net-worth dashboard; automatic FX; legacy-data migration; mobile/cloud deployment. Add a linked later entry when scheduled after this intent closes, or extend this active entry only when the user deliberately changes its scope.
+PDF/OCR/XML adapters; automatic bank connections; AI suggestions; net-worth dashboard; automatic FX; legacy-data migration; cloud deployment. Add a linked later entry when scheduled after this intent closes, or extend this active entry only when the user deliberately changes its scope.
 
 ## Decision history
+
+- 2026-12-18. Added D12–D14 and revised the desktop scope, instalment policy and recovery requirements. WPF replaces Streamlit as the proposal pending review.
 
 - 2026-10-10: Consolidated user requirements and proposals for a reusable multi-session plan. No outstanding financial-policy proposal was silently approved.

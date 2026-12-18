@@ -5,6 +5,6 @@ Entry files hold rationale, scope, verification, and version history. The [regis
 | Order | Entry | Status | Next action |
 | --- | --- | --- | --- |
 | 1 | [FIN-20261010-registry-a4d1](entries/FIN-20261010-registry-a4d1.md) - Change registry skill | implemented | Review/integrate when requested; try Claude Code invocation |
-| 2 | [FIN-20261010-excel-mvp-b7e2](entries/FIN-20261010-excel-mvp-b7e2.md) - Reliable Excel-first replacement | planned | Follow [START-HERE](../development/START-HERE.md); begin M00 design decisions and layout inventory |
+| 2 | [FIN-20261010-excel-mvp-b7e2](entries/FIN-20261010-excel-mvp-b7e2.md) - Reliable Excel-first replacement | in_progress | Follow [START-HERE](../development/START-HERE.md) for the current Windows milestone |
 
 No application release is asserted by this registry. Earlier implementation history has not been audited or retroactively classified as verified work.

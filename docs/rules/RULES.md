@@ -15,7 +15,7 @@ Edit only via finance-reflect. Format: `- ID: rule — why`. No personal amounts
 
 ## App
 
-- APP1: Keep the database local and sensitive financial data out of application code and remote repositories; store no access keys, government IDs, card or bank-account identifiers — protect personal information.
+- APP1: Keep data local and sensitive records out of code and remote repositories. Store no access keys or government IDs. Allow bank and card identifiers only inside encrypted original statements — preserve audit evidence without exposing identifiers.
 - APP2: Provide free local protection without subscriptions or separately required applications — protection must remain independently usable.
 - APP3: Open on the shared-household dashboard and provide separate personal dashboards for both partners — support both joint and individual financial management.
 - APP4: Support both partners' bank and card statements through modular issuer adapters, including overlapping annual and irregular periods — institutions and statement boundaries vary.

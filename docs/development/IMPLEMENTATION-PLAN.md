@@ -1,290 +1,108 @@
-# Excel-first Finance replacement implementation plan
+# Household Finance implementation plan
 
-For Codex and Claude Code: follow [START-HERE](START-HERE.md) and the shared registry. Implement task-by-task using the current tool's available development workflow; no mandatory delegation or proprietary plugin. This is a proposed execution plan, not proof that unresolved decisions are approved.
+Draft for review · 18 December 2026 · FIN-20261010-excel-mvp-b7e2
 
-**Goal:** reliably turn supported Excel statements and confirmed sharing decisions into an explainable balance between two people on a Windows PC.
+Success means either partner can stop mid-review, return weeks later and see the next action, confirmed balance and its evidence without reconstructing a handover. Deliver a complete Windows month on two independent PCs first. Phones follow after desktop acceptance.
 
-**Spec:** [DECISIONS.md](DECISIONS.md), including R01-R09, the financial contract, and D01-D11.
+# The monthly experience
 
-**Architecture:** independent domain calculator, issuer adapters, staged import validation, SQLite persistence, and a thin local interface. Preserve source evidence and keep review decisions separate from imported data.
+**First run.** Create a private profile, choose recovery protection, pair computers with explicit verification, and choose sharing for each measure. Register each provider once using a local nickname, owner, export instructions and expected coverage. Show where downloads go. Never request bank credentials. Review the starting reconciliation and only uncertain previous instalments.
 
-**Proposed stack:** Python/Streamlit/SQLite, pytest, and spreadsheet readers selected after sample inspection. Resolve D01/D02 before creating implementation files. Choose and pin supported runtime/dependency versions at implementation time; no speculative version numbers or installation commands are claimed verified here.
-
-## Global constraints and scope
-
-- Preserve the legacy application and user-provided files. Do not run its scraper or access bank credentials for this replacement.
-- MVP import support means explicitly named and tested layouts, not all files with an Excel extension.
-- Do not mutate an existing private database until its intended use and backup are established.
-- Use integer minor units for stored money; deterministic rounding; no float-based financial truth.
-- Keep confidential samples outside Git, with no identifying values in test output.
-- Default to local deterministic parsing. No runtime AI, hosting, or bank-service fee is required by this plan.
-- Every application task updates this plan, the existing MVP registry entry, and the handoff. New task IDs do not create new intent entries.
-
-## Progress and dependencies
-
-All boxes begin unchecked because application tasks have not been verified. A task is complete only when its exit checks pass and evidence is recorded.
-
-| Task | Deliverable | Depends on | Decisions/input gates |
-| --- | --- | --- | --- |
-| M00 | Accepted minimum design and layout inventory | None | Relevant user choices and sample access |
-| M01 | Isolated package and test baseline | M00 design subset | D01, D02 |
-| M02 | Pure financial model and balance calculator | M01 | D04-D08, D10 |
-| M03 | Canonical import contract and workbook reader | M01 | D03; sample inventory |
-| M04 | First issuer adapter with reconciled preview | M03 | First representative layout, D05/D06 |
-| M05 | SQLite store and safe migrations | M02, M03 | D11 |
-| M06 | Import confirmation and overlap handling | M04, M05 | Duplicate-review choices grounded in source data |
-| M07 | Review, adjustments, and settlement services | M02, M05, M06 | D04-D08, D10 |
-| M08 | Remaining required source adapters | M03, M06 | A representative sample per required layout |
-| M09 | Minimal local interface and breakdown export | M07 | D09; M08 for all-source acceptance |
-| M10 | Launcher, backup, restore, local privacy checks | M05, M09 | D11 |
-| M11 | End-to-end reconciliation and release candidate | M08-M10 | Complete required sample coverage |
-
-M02 and M03 are independent after M01; work may be sequential. Missing private samples need not stop independent domain/storage work once its decisions are resolved. M08 can proceed independently of UI work after its prerequisites. These are task dependencies, not a request for parallel agents.
-
-## Proposed file map
-
-Create only files required by the current task; this is not a scaffolding checklist. If D02 changes, revise this map first.
+**Home.** Put the period and last successful sync at the top. Show one primary action, two spending figures, the partner balance in words and the next commitment. Keep completed steps collapsed. Always offer Resume. Distinguish Private, Missing, Pending and Verified using words as well as colour.
 
 ```text
-finance_app/
-  pyproject.toml                 package, dependency and pytest configuration
-  requirements.lock             reproducible resolved dependency versions
-  README.md                     verified Windows setup, launch and support matrix
-  src/finance_tracker/
-    __init__.py
-    domain/models.py            money, accounts, source records, allocations
-    domain/balance.py           pure allocation/refund/settlement calculations
-    imports/contracts.py       parser results, issues, references and adapter protocol
-    imports/workbooks.py        cell extraction and file-content detection
-    imports/adapters/           one module per actual supported issuer/layout
-    imports/validation.py       per-source totals and structural checks
-    imports/matching.py         duplicate/transfer/settlement candidates
-    storage/database.py         connection/transaction boundary, migrations
-    storage/migrations/001_initial.sql
-    storage/repository.py       persistence API; no UI or financial math
-    services/imports.py         preview, decisions, atomic confirmation
-    services/review.py          persisted confirmations and corrections
-    services/reporting.py       balance as-of, breakdown, coverage and exclusions
-    services/backup.py          consistent snapshots and validated restore
-    ui/app.py                   Streamlit entry point and views
-    ui/export.py                safe CSV of the displayed breakdown
-    config.py                   local paths, configured currency, loopback defaults
-  tests/
-    test_balance.py
-    test_workbooks.py
-    test_import_contracts.py
-    test_first_adapter.py
-    test_storage.py
-    test_import_confirmation.py
-    test_matching.py
-    test_review.py
-    test_reporting.py
-    test_ui.py
-    test_backup.py
-    test_end_to_end.py
-    fixtures/                   wholly synthetic files with known expected rows
-  scripts/start.ps1             launch without admin or global policy changes
-docs/development/
-  source-formats.md             sanitized support matrix, added in M00
+Household       11 Jan – 10 Feb        Last sync yesterday
+Next step       [ Review 3 purchases ]          2 of 3 files received
+After bills     ₪2,500                 After reserves  ₪1,800
+Settlement      You owe ₪120           Awaiting approval
+Next 30 days    12 Feb · payment after this cycle
+[See calculation]    [Personal]    [Continue later]
 ```
 
-`finance_app/.venv/`, caches, databases, and real inputs must be ignored before creation. Configure private runtime storage outside the checkout; verify existing Git ignores instead of assuming coverage. Do not add root-level Python configuration that interferes with the legacy .NET/Node projects.
+Illustrative only. If an input is missing or private, suppress affected figures. Show exactly which period or permission is missing without exposing private activity.
 
-## Shared interfaces
+**Collect.** Show the next missing provider, dates, format and Open provider button. Users sign in themselves. Detect completed downloads on launch and while running. Accept multiple dropped files. Display counts for new, matched, ambiguous and rejected rows. A rejected file stays visible with a recovery action.
 
-Define these contracts in M02/M03 before dependent tasks. Concrete type syntax belongs in the implementation and tests; the behavioral fields here are required.
+**Review.** Group suggestions by category and confidence. Show payer, amount, reason and source. Allow explicit batch approval, quick personal amount entry, detailed splits, skip and undo with history. Display the effect on both partners before saving. Save progress after each decision. Never ask again for unchanged reviewed rows.
 
-| Contract | Required semantics |
-| --- | --- |
-| Money | integer minor_units and currency; reject mixed-currency arithmetic |
-| Account | internal ID, owner person ID, institution, currency; no reliance on institution as unique identity |
-| SourceRef | import ID, sheet and physical row; file hash/versioned parser provenance |
-| ParsedMovement | source-local key/native ID if present; account; transaction/posting dates; signed billed amount; original merchant; optional original currency/amount and installments; SourceRef |
-| ParseResult | rows, detected layout/version, coverage, source control totals, issues with row references; no silent dropped rows |
-| StatementAdapter.parse(workbook, account) | returns ParseResult; unknown layout produces explicit failure |
-| ImportService.preview(file, account, profile) | returns proposed records, validation results and candidate matches without committing transactions |
-| ImportService.confirm(preview, decisions) | atomic save; rejects stale previews, unresolved blocking issues, invalid matches or repeated confirmation |
-| Allocation | expense ID, payer, each person's signed allocated amount, currency, confirmation and revision history |
-| Settlement | payer, payee, positive amount, currency, date, optional matched source movements |
-| calculate_balance(allocations, settlements, opening, as_of) | BalanceResult with direction, net_minor_units and contributing items; no SQL/UI dependence |
-| ReportingService.as_of(date) | balance plus excluded/unreviewed counts, source coverage and one-sided/incomplete-data labels |
+**Settle.** Show the opening position, changes by payer, repayments, separate rent schedule, pending corrections and closing amount. Selecting a line reveals its evidence within permissions. Show changes since last approval. Keep agreement and payment status separate.
 
-Make account ownership and transaction type explicit. Preserve raw imports independently of corrected classifications. Agree the minimal normalized schema in M05; do not expand into a general accounting platform.
+**Finish.** Confirm both approvals, outstanding payments, any deferred corrections, backup status and next missing coverage. Carry these forward automatically. Reopening must work without a new spreadsheet or written summary.
 
-## M00 - Resolve minimum design and source inventory
+# Architecture and data
 
-**Files:** DECISIONS, registry entry, handoff, new `docs/development/source-formats.md`.
+**Proposed Windows implementation.** Isolate the replacement under finance_app/ with its own supported .NET SDK selection, solution, locked dependencies and self-contained WPF packaging. Keep the legacy solution, scraper and database untouched. Verify both PCs can run the package. Avoid a browser server for routine desktop use.
 
-- [ ] Review D01-D11 with the latest user instructions; mark accepted choices and outstanding decisions accurately. Confirm which account/source layouts are essential to the first usable result.
-- [ ] Inventory supplied original exports by anonymous source alias, actual file type, language, worksheets, header signatures, date/amount fields, native IDs, currencies, installments, totals and coverage. Do not record full account identifiers or personal transaction values.
-- [ ] Identify missing samples explicitly. Request one representative export per distinct format and an overlapping export where available. Inspect only provided/authorized sample locations.
-- [ ] Establish synthetic expected financial cases: equal/unequal splits, partially personal charge, both payer directions, repayment, refund and installments. Record agreed policies and rounding examples.
-- [ ] Confirm replacement location and stack; adapt later paths if changed. A partial M00 can unlock only tasks whose decisions are resolved.
+**Boundaries.** Domain owns pure calculations. Application coordinates import, review, approval and recovery. Importers read workbook cells without network access. Infrastructure owns encrypted local storage, keys and archives. Sync exchanges permission-filtered records. Desktop owns screen state and accessibility. Tests use synthetic fixtures. Mobile later consumes the same versioned contracts.
 
-**Exit:** accepted minimum design is recorded; source support list distinguishes available versus missing samples. No new app code is required to close the design portion. Record unsupported sources as blockers to their own adapters, not proof of universal support.
+**Private store.** One encrypted SQLite database per profile. Use internal random IDs. Sources and coverage link to import batches, evidence rows and archive references. Separate immutable source facts from reviewed transactions, splits, commitments, categories, budget targets and review checkpoints. Do not retain prohibited identifiers in extracted data, filenames, logs or errors.
 
-## M01 - Independent package and executable test baseline
+**Household records.** Store shared expense revisions, partner summaries linked to their covered period, payment events, corrections, settlement snapshots, independent approvals and sharing grants. Each change records actor, event ID, prior revision, time, reason and affected totals. Supersede with a linked correction. Preserve the original. Index by source, period, status and event ID.
 
-**Files:** `finance_app/pyproject.toml`, lockfile, package `__init__.py`, `config.py`, `README.md`, `tests/test_config.py`; root `.gitignore` narrowly extended.
+**Sync contract.** Save local changes and pending outbound events together. Use authenticated encrypted connections between explicitly paired devices. Send only allowed fields, never databases or original statements. Deduplicate by event ID, acknowledge durable writes and retry interrupted transfers. Concurrent edits to one record go to review. Never choose a financial winner by clock time. Recompute affected totals from accepted events.
 
-- [ ] Select a currently supported Python version and compatible dependency versions using official package documentation. Record versions and create the isolated environment without altering global Python or the old app.
-- [ ] Configure a src-layout package and pytest. Add only libraries needed now; record the lock generation/update command in README.
-- [ ] Write a failing configuration test proving default data storage is outside the repository and explicit temporary paths can be used for tests. Implement the small configuration boundary and rerun.
-- [ ] Verify a clean environment can install the locked dependencies and import the package. Keep Streamlit out of core-module imports.
-- [ ] Add ignores before creating generated content; inspect status for accidental private files. Record working commands, not assumed success.
+**Privacy boundaries.** Store keys outside the database using OS protection and a separately recoverable encrypted backup key. Test an encryption-capable SQLite build and licensing before selection. Verify temporary files and backups too. Withhold derived figures that would expose a private input. Apply permission changes at reconnection and warn that offline copies cannot be recalled immediately. Support unpairing and prevent restored devices from replaying stale grants.
 
-**Exit:** environment and package are reproducible; configuration test passes; old app files remain untouched. README states this is a replacement in development, not a released product.
+# Delivery sequence
 
-## M02 - Pure financial model and calculator
+Each task below is pending. Dependencies identify the minimum prior work. Complete a task only with recorded evidence. Work through the phases in order unless an independent check can safely run earlier.
 
-**Files:** `domain/models.py`, `domain/balance.py`, `tests/test_balance.py`.
+## Phase 1 — Prove the financial foundation
 
-- [ ] Write failing table-driven tests with synthetic amounts: user-paid 60000 split equally gives +30000; partner-paid 16000 split equally gives -8000; combined gives +22000; partner repayment 10000 leaves +12000.
-- [ ] Test a 30000 purchase with 10000 personal and 20000 shared: partner owes 10000. Test odd-unit rounding with allocations summing exactly to the original amount.
-- [ ] Test refunds, partial refunds, refund after repayment, opening balance, as-of boundaries, future settlements excluded, negative result direction, invalid shares, zero versus unknown, and currency mismatch rejection.
-- [ ] Implement minimal immutable/value models and pure calculation functions. Keep raw outflow signs distinct from positive expense totals; test the conversion once.
-- [ ] Implement the agreed installment policy without dropping source charges. Test that a period beginning at installment 4 does not lose that billed charge.
-- [ ] Run the focused suite and record outputs and model decisions. Do not introduce SQL or UI dependencies.
+- [ ] **M00 · Scope and evidence.** Confirm the proposed technical baseline after approval. Apply the agreed APP1 exception through Finance Reflect before handling originals. Inventory each authorised Excel layout by anonymous alias, actual content type, header, language, dates, currency, totals, instalment fields and overlap evidence. Record gaps in docs/development/source-formats.md. Seven ZIP signatures and one HTML-labelled .xls are clues only. Do not assume eight distinct layouts.
 
-**Exit:** every financial example has an exact expected integer result and meaningful failure test; labels and formula agree with D08.
+- [ ] **M01 · Desktop baseline.** After M00 design choices, create the independent solution, test projects and clean build instructions. Prove a packaged app starts offline without developer tools. Test keyboard navigation, Hebrew within English text and restoration of a synthetic review checkpoint. Check encryption and recovery feasibility before committing to libraries.
 
-## M03 - Workbook reader and canonical parser contract
+- [ ] **M02 · Money rules.** After M01, model signed integer agorot, exact allocations, deterministic rounding and payer direction. Propose assigning any indivisible agora to the payer’s own portion, with the rule visible in the breakdown. Test mirrored partners, refunds, partial payments, settled exclusions and dates straddling the 10th. Check official Israeli sources and effective dates for any legally dependent calculation. Never invent a legal rate or due date.
 
-**Files:** `imports/contracts.py`, `imports/workbooks.py`, `tests/test_workbooks.py`, `tests/test_import_contracts.py`, synthetic fixtures.
+**Exit.** Independently hand-calculate a synthetic month. A ₪350 purchase with ₪60 personal yields ₪145 owed. A ₪45 repayment leaves ₪100. A later card debit adds no expense. Reversing partners reverses the direction.
 
-- [ ] Define ParseResult, SourceRef, ParsedMovement and issues in accordance with the shared interfaces. Distinguish blocking extraction errors from warnings and financial-review issues.
-- [ ] Write failing fixtures for typed dates, explicit text dates, Hebrew/English strings, blank cells, multiple sheets and a renamed non-workbook file. Add legacy formats only if M00 shows they are needed.
-- [ ] Implement content-aware file reading with size/resource limits and safe failures. Never execute macros, refresh links, or guess a parser solely from extension.
-- [ ] Preserve original cell values/text and row coordinates; normalize only matching keys. Select date parsing rules per profile rather than guessing day/month globally.
-- [ ] Specify treatment of formula-backed required cells: use trustworthy available values under a tested reader policy or block the row; never convert missing/error cells to zero.
-- [ ] Run reader/contract tests. No merchant categorization or shared-expense inference belongs here.
+## Phase 2 — Import safely and preserve evidence
 
-**Exit:** canonical results can express every inventoried required field; malformed inputs produce actionable source-linked errors.
+- [ ] **M03 · Safe reader.** After M01 and layout inventory, detect content before parsing. Support required ZIP workbooks and HTML tables labelled .xls. Limit file expansion, disable active content and external references, handle date systems, direction marks, cached formulas and malformed rows. Return normalised rows, provenance, warnings and coverage. Reject unsupported layouts explicitly.
 
-## M04 - One verified issuer adapter
+- [ ] **M04 · First issuer.** After M02 and M03, map one representative layout end to end. Compare every row, sign, excluded subtotal, date and available control total against a manually checked sample locally. Reproduce the layout with fabricated data for automated tests.
 
-**Files:** one precisely named `imports/adapters/<issuer_layout>.py` chosen from M00, `imports/validation.py`, `tests/test_first_adapter.py`, synthetic source fixtures. Record actual filename in the entry before coding.
+- [ ] **M05 · Durable storage.** After M01 and M02, implement encrypted storage, versioned migrations, rollback, audit history and archive verification. Simulate interrupted writes and disk exhaustion. Before any real import, prove a clean restore using synthetic data. Keep externally dropped originals untouched.
 
-- [ ] Select the first layout by user priority and sample completeness, not assumptions from the legacy parser. List expected headers, sheet selection, transaction sections and sign convention in source-formats.
-- [ ] Create fabricated workbook fixtures reflecting its structure and explicit expected canonical rows. Include shifted headers, repeated totals, refunds, charge versus original amount and relevant installments.
-- [ ] Write failing tests for exact row extraction and failure on missing/changed required headers. Implement only this adapter's known layout.
-- [ ] Reconcile counts and available source totals. Do not equate card payment due with purchase totals. If no control totals exist, mark validation limited and require visible review.
-- [ ] Run synthetic tests, then privately compare the complete supplied statement to extraction. Record only sanitized counts/pass-fail evidence and parser version; keep discrepancies unresolved until explained.
+- [ ] **M06 · Import and overlap.** After M04 and M05, implement Inbox discovery, drag and drop, staged preview and atomic confirmation. Match permitted stable transaction references within a source. Use resemblance only to suggest matches. Link multiple evidence rows to one purchase. Preserve genuine identical purchases. Move Inbox originals only after verified encrypted archival and committed import. Resume safely after an interrupted move.
 
-**Exit:** supported layout is named; extracted values and available totals agree; unknown layout fails visibly. Synthetic-only verification cannot claim real-statement support.
+**Exit.** Import the same export twice, a renamed copy, a partial overlap and an annual export in both orders. Counts, reviewed decisions and obligations agree. Failed files remain recoverable. Never infer full statement coverage solely from first and last transaction dates.
 
-## M05 - SQLite persistence and migrations
+## Phase 3 — Replace the monthly handover
 
-**Files:** `storage/database.py`, `storage/repository.py`, `storage/migrations/001_initial.sql`, `tests/test_storage.py`.
+- [ ] **M07 · History and reconciliation.** After M06, read the two prior workbooks as reviewed history and use the summaries as supporting evidence. Compare overlapping records and show unresolved differences. Confirm the latest agreed position once. Import historical rows for search without replaying them into opening debt. Keep rent repayments, current rent, reimbursements, refundable deposits and rounding credits distinct. Review unclear prior instalments once.
 
-- [ ] Specify minimal tables: people/accounts, import batches/source rows, transactions/source links, allocation revisions, settlements/source links, opening balance/settings, schema versions. Define uniqueness/foreign keys and signed amount conventions.
-- [ ] Write failing tests for exact money round-trip, same native ID in distinct accounts, multiple source references to one transaction, allocation history, reopen persistence and transaction rollback after a simulated failure.
-- [ ] Implement parameterized queries, explicit transaction ownership, schema-version migration and foreign-key enforcement. Keep imports and writes atomic.
-- [ ] Test initial creation, repeated startup, incompatible future schema refusal and upgrade of a fabricated old schema when a later migration exists. No legacy app DB migration is implied.
-- [ ] Test that recalculation/reimport cannot overwrite confirmed decisions. Confirm runtime files remain outside Git.
+- [ ] **M08 · Remaining sources.** After M06, repeat M04 checks for each required provider on both PCs. Support confirmed partner summaries with a visible My half or Full shared cost switch and calculation preview. Match later detail by scope and period. Keep unverified breakdowns incomplete. Never combine a summary and its underlying purchases as new charges.
 
-**Exit:** restart preserves data; failed writes leave no partial batch; unique constraints do not erase legitimate same-looking purchases.
+- [ ] **M09 · Guided screens.** After M07 and M08, complete Home, Collect, Review, Settle and Finish. Implement editable income and expense categories, subcategories and targets. Default to the 11th–10th independently of export dates. Track personal responsibility separately from cash paid. Suggest recurring schedules once and monitor changes. Always confirm new classifications. Allow unresolved historical corrections to await review.
 
-## M06 - Preview, overlap review and atomic import confirmation
+**Exit.** Close the app during review, restart and complete another period. An instalment purchase of ₪1,200 shared equally creates ₪600 due once. Twelve ₪100 debits reduce the commitment only. An already settled purchase creates no new obligation. Show verified bills and reserves separately from the rolling 30-day outlook.
 
-**Files:** `services/imports.py`, `imports/matching.py`, `tests/test_import_confirmation.py`, `tests/test_matching.py`.
+## Phase 4 — Run the household on two PCs
 
-- [ ] Write failing tests for same file twice, same records in a different file, monthly/quarterly overlap in either order, same native ID scoped to separate accounts, and two legitimate same-date/merchant/amount purchases.
-- [ ] Implement file-hash detection and account-scoped native-ID matches. Similarity without a reliable ID yields candidates requiring an explicit merge/keep-distinct decision.
-- [ ] Preview extracted rows, skipped structural rows, issues, control totals and matches without ledger mutation. Store parser/layout version and stable source references.
-- [ ] Implement atomic confirmation with stale-preview detection and idempotency. Unresolved blocking extraction/duplicate errors cannot silently be committed into a trusted import.
-- [ ] Preserve extra source links on duplicates and all previous review decisions. Test confirmed imports repeated after a parser update.
-- [ ] Add candidate classification for internal transfers, card settlement payments and invoice/payment duplicates; confirm ambiguity rather than automatically discarding expenses.
+- [ ] **M10A · Pair and sync.** After M05 and M07, pair two local PCs. Exercise offline edits, repeated delivery, simultaneous corrections, lost acknowledgements and consent withdrawal. Ensure private rows stay off the peer. Combine verified figures only when both consent. Show sync freshness and avoid claiming agreement while revisions conflict.
 
-**Exit:** final transactions and obligations do not depend on import order; all legitimate purchases survive; confirmation retries and failure injection cannot duplicate or partially save a batch.
+- [ ] **M10B · Agreement and repayment.** After M09 and M10A, bind each approval to the same immutable calculation and its included records. A changed calculation requires fresh approvals. Either partner can record payment immediately and the other can dispute it. Link matching bank evidence without another deduction. For possible duplicate offline payments, flag for review and show the uncertainty. Keep an audit trail for carry-forward, reopening and waiver.
 
-## M07 - Allocation, correction and repayment services
+- [ ] **M10C · Backup and recovery.** After M10B, automate encrypted local backup of data, decisions and archives. Offer a second encrypted destination. Retain the last verified copy when a write fails. Restore to a clean PC, verify integrity before replacing live data, re-pair safely and reconcile newer peer records. Test a missing drive, wrong recovery secret and damaged backup. Explain that local-only copies cannot recover a lost device.
 
-**Files:** `services/review.py`, `services/reporting.py`, `tests/test_review.py`, `tests/test_reporting.py`.
+- [ ] **M11 · Desktop acceptance.** After M10C, rehearse two complete cycles on both PCs with synthetic data. Then privately compare authorised real inputs against agreed outcomes. Verify the same balance from opposite perspectives, drill-down evidence, no duplicate obligations, no leaked identifiers and no repeated setup. Rehearse rollback before switching from workbooks. Record any remaining provider or device gap as a blocker to claiming support.
 
-- [ ] Write integration tests connecting stored expenses to personal/50-50/custom/fixed allocations, payer ownership and exact rounding. Unknown sharing must remain unreviewed.
-- [ ] Implement explicit confirmation, bulk changes with preview, manual partner-paid expense entry and optional simple remembered merchant suggestions. Keep suggestion distinct from confirmation; omit rule UI if it delays the core workflow.
-- [ ] Persist opening balance/start date, settlements and signed refund adjustments with history. Match imported repayments to manual ones instead of applying them twice.
-- [ ] Test editing a prior allocation, partially refunded settled expenses, reversal of a mistaken settlement and repeated confirmation. Retain original records with correction links.
-- [ ] Build as-of balance and contributing rows through the pure calculator. Report period activity separately from outstanding balance. Exclude transfers from expense obligations.
-- [ ] Include unreviewed counts, missing coverage, unsupported currencies and one-sided-data labels in every balance result.
+**Exit.** Both partners can complete a month independently, sync, approve the same result, record repayments and recover without a phone. A failed import, missed sync or incomplete statement always has a visible next action.
 
-**Exit:** database-backed results equal M02 examples; each amount traces to a transaction/source or explicitly entered adjustment; correction history survives restart.
+## Phase 5 — Mobile after desktop acceptance
 
-## M08 - Remaining essential Excel layouts
+- [ ] **M12 · Device feasibility.** After M11, verify distribution cost, encrypted persistent storage, local network permission and authenticated pairing on one iPhone and one Android phone. Do not rely on disposable browser cache. Report any conflict with free local operation before adopting tooling.
 
-**Files:** specific modules under `imports/adapters/`, dedicated tests/fixtures per layout, source-formats support matrix.
+- [ ] **M13 · Review and capture.** After M12, pair each phone with its owner’s PC. Show last successful sync and pending count. Capture cash expenses, repayments, notes and suggested classifications offline. Sync on opening at home. Keep failed uploads until acknowledged and route drafts to confirmation. Keep final settlement approval on desktop for this scope.
 
-- [ ] Enumerate required remaining layouts from M00 and add a named sub-checklist here or in source-formats. Extend this active intent; do not create a registry entry per issuer.
-- [ ] For each layout, repeat the sample-to-fixture-to-parser-to-private-reconciliation process with independent expected rows, date/sign/currency rules and structural failure tests.
-- [ ] Test ambiguous header signatures and ensure explicit source/account selection prevents routing to the wrong adapter. Include multi-card/multi-sheet cases when supplied.
-- [ ] Reconcile overlap across supported layouts for the same account, where such exports exist. Link bill/payment evidence without creating two expenses.
-- [ ] Distinguish verified, synthetic-only, missing-sample and unsupported formats in the support matrix.
+**Exit.** With PCs off, capture entries, restart phones, interrupt sync and reconnect twice. Verify one durable entry per capture, correct permissions, no hidden loss under low storage and no changes to the desktop calculation rules.
 
-**Exit:** every source essential to the user's chosen MVP period is verified or the product scope is explicitly revised. No unsupported source is hidden behind a green overall import status.
+# Verification and continuity
 
-## M09 - Minimal Streamlit interface and export
+Proposed commands after M01 from finance_app/ are dotnet restore --locked-mode, dotnet build --no-restore and dotnet test --no-build. Record the actual solution and package commands once created. Keep integration tests, local statement reconciliation, cross-device checks and recovery drills separate. A build alone cannot establish financial correctness.
 
-**Files:** `ui/app.py`, `ui/export.py`, `tests/test_ui.py`, reporting tests as needed.
+For each task update its checkbox, decisions, active registry entry and session handoff together. Record revision, command, outcome, limitations and next action. Keep names, amounts from real records, source paths, credentials, databases and private screenshots out of Git and shared Pages. Never use real data for versioned fixtures.
 
-- [ ] Add Import view: account/profile selection, file upload, preview, totals/issues, duplicate decisions and explicit confirmation.
-- [ ] Add Review view: original description/source row, filters, payer/type, split controls, confirmation and correction history. Render Hebrew/English sensibly without reversing stored text.
-- [ ] Add Balance view: direction in words, as-of date, confirmed amount, opening balance/repayments, detailed contributions and incompleteness warnings. Provide manual partner expense and repayment entry.
-- [ ] Test reruns/navigation do not repeat writes or erase staged/reviewed state. Confirm multiple uploaded files have separate outcomes and errors do not silently disappear.
-- [ ] Export the displayed breakdown with currency/date/split/source references and reconciliation to the headline amount. Escape spreadsheet formula-leading text in CSV exports so merchant content is not interpreted as a formula.
-- [ ] Run focused UI/service tests and a manual local walkthrough. Record what was automated versus visually checked.
-
-**Exit:** user can upload, review, record a repayment and explain the displayed total without editing the database. No dashboard expansion is required.
-
-## M10 - Windows launch, backups and restore
-
-**Files:** `scripts/start.ps1`, `services/backup.py`, `tests/test_backup.py`, config tests, app README.
-
-- [ ] Create a launcher using the verified local environment and loopback address. Avoid requiring admin rights or weakening the global PowerShell execution policy.
-- [ ] Verify server binding and that neither raw statement text nor credentials are printed in normal logs. Document data directory and how to stop the app.
-- [ ] Implement consistent SQLite backups with settings/required source evidence manifest. Test restore to a fresh temporary directory, not over live data.
-- [ ] Validate schema compatibility, required files/checksums and backup integrity before replacing any runtime state. Preserve a pre-restore backup and recover from an interrupted/invalid restore.
-- [ ] Test launch/restart with paths containing spaces, missing runtime/configuration, and a busy port. Show actionable errors.
-- [ ] Document clean installation, pinned dependency restore, launch, backup, restore and upgrades using commands that were actually exercised.
-
-**Exit:** a restart preserves the balance and a verified restore reproduces transactions, allocations, settlements and source links. No public listener or cloud deployment is introduced.
-
-## M11 - End-to-end acceptance and release preparation
-
-**Files:** `tests/test_end_to_end.py`, README support matrix/runbook, plan, registry, handoff; release artifacts only when authorized.
-
-- [ ] Build a fabricated multi-source scenario covering two people, overlapping periods, duplicate-looking purchases, card settlement, installment, refund, partial repayment and incomplete data.
-- [ ] Independently hand-calculate the expected closing obligation and verify import -> review -> restart -> export -> backup/restore gives that amount with matching contributing rows.
-- [ ] Run the complete replacement test suite in the pinned environment. Run configured lint/type/build checks only if established by M01; do not claim nonexistent checks.
-- [ ] Privately reconcile a complete user-selected period against the real supplied statements and agreed sharing decisions. Record sanitized verification and remaining exclusions; do not claim complete net debt if partner data is incomplete.
-- [ ] Review changes for accidental financial data, broken paths, stale documentation, obsolete assumptions and failed/unrun acceptance conditions. Check legacy files remain intact.
-- [ ] Mark the MVP entry implemented only once its agreed acceptance checks pass. Record a real commit/merge when performed; assign an app version and release only with actual integration/artifact evidence and appropriate authorization.
-
-**Exit:** user can reproduce the result, trace every contribution, understand exclusions and recover the data. No release status follows merely from passing tests.
-
-## Verification commands and evidence
-
-These are planned commands, not commands already run. After M01, execute from `finance_app/` using its environment, for example on Windows:
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest tests/test_balance.py -q
-.\.venv\Scripts\python.exe -m pytest tests/test_import_confirmation.py tests/test_matching.py -q
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m streamlit run src/finance_tracker/ui/app.py --server.address 127.0.0.1
-```
-
-Record the exact environment setup and lock installation command in M01's README once the dependency tooling is selected. Do not run examples for tasks whose files do not exist. For each completed task, record command, result, tested Git revision or explicit working-tree description, and fixture scope in the registry.
-
-## Review focus and ownership
-
-| Risk | Expected behavior | Owning tests |
-| --- | --- | --- |
-| Overlapping exports plus genuine identical purchases | No duplicate obligations and no lost purchase | M06 matching/confirmation |
-| Formula values, Unicode direction marks, ambiguous dates | Preserve evidence; parse explicitly or flag | M03 reader, M04/M08 adapter |
-| Card settlement/invoice plus payment | One expense with linked evidence | M06, M07 |
-| Repayment/refund after earlier settlement | Correct sign and traceable adjustment | M02, M07 |
-| Partial import, UI rerun or interrupted restore | No repeated/partial ledger mutation | M05, M06, M09, M10 |
-
-## Plan maintenance
-
-Task checkboxes describe verified work, not optimistic estimates. Add issuer-specific subtasks when samples reveal actual layouts. If a new finding changes an interface, update its owning task, dependent tasks, DECISIONS and registry reason together. Do not reread all Gemini documents or create a competing plan in a new session. Preserve completed evidence and explicitly invalidate it where a later code change requires retesting.
+No replacement application has been built or validated. Architecture, example screens, technical mechanisms and test scenarios are proposals for review. Any design that cannot preserve privacy, reconcile safely or restore on another PC must be revised before real use.

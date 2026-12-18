@@ -1,0 +1,11 @@
+*.xlsx
+*.xls
+*.numbers
+*.pdf
+*.db*
+*.sqlite*
+*.key
+*.bak
+*.vault
+*.log
+.local/

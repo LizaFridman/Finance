@@ -1,0 +1,11 @@
+# Source inventory · M00
+
+Read-only structural checks, 2026-12-18. Aliases describe layouts, never people. No actual account, row, statement date or amount is recorded.
+
+| Alias | Detection and coverage | Mapping | Controls and gaps |
+| --- | --- | --- | --- |
+| A | Seven OOXML files, one or two sheets each. Hebrew header row 4, 16 columns. Read all matching sheets. | A purchase date and J debit date (day-month-year text), B merchant, C suggested category, E kind, F/G billed amount and currency, H/I original amount and currency, K notes. Ignore D entirely. | No established unique transaction ID. Verify instalment kind/notes and full price separately. No reliable period total identified yet. Never infer coverage from row dates. |
+| B | One UTF-8 HTML export with .xls suffix, three tables. Locate by Hebrew headers, not table number. | Transaction date, value date, description, reference, debit, credit, ILS running balance, extended text, note. | Compare consecutive balances where ordered and continuous. Reference uniqueness unproven. No confirmed instalment field. Exclude identifiers from retained text. |
+| H | Two overlapping reviewed workbooks with separate summaries. Nine tabs per workbook including two payer tabs, payments, rent, exclusions and balance. | Historical evidence only. Map reviewed rows, aggregate partner reports and agreements independently of statement ingestion. | Preserve latest agreed position. Verify coverage, credits and previously closed settlements locally before activation. |
+
+Confirm completeness by owner and period at setup. Still need labelled overlap controls for each provider, verified statement totals, and confirmation of any additional partner layouts. Unknown layouts remain pending. Do not request duplicate samples until available ones have been checked.
