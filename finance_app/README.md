@@ -9,8 +9,8 @@ Launch **artifacts/Windows/Household.exe** on Windows x64 after publishing. Keep
 ## Save a review
 
 1. Open a statement or wait for the Inbox scan, then use **Review** (Alt+R). Select a statement and choose a source such as Bank 1. Use a separate slot per account and reuse it for future exports.
-2. Confirm the actual export dates or leave both blank if unknown. Dates of individual purchases do not establish coverage. To correct dates later, edit and confirm again. Unlink any shared evidence before changing its source.
-3. Select one row or Ctrl/Shift-select several and choose Shared, Personal or Exclude. Undo decision returns selected rows to pending. For overlapping exports, explicitly link a matching earlier row to share its decision. Classifying separately keeps both purchases. Unlink on the later statement to undo a link.
+2. Confirm the actual export dates or leave both blank if unknown. Dates of individual purchases do not establish coverage. To correct dates later, edit and confirm again. You can change a source only before posting and after unlinking shared evidence.
+3. Select one row or Ctrl/Shift-select several and choose Shared, Personal or Exclude. Undo decision returns selected rows to pending. For overlapping exports, explicitly link a matching earlier row to share its decision. Classifying separately keeps both purchases. To undo a link, unlink on the later statement before posting it.
 4. Reopen the same file, even under a new name, to resume at the first pending row. A refreshed export with different contents requires a new confirmation. Keep the original files available.
 5. Open **Coverage & gaps** even without the files. The initial range is the current 11th–10th cycle. Check other dates as needed. Gaps are inclusive per registered source. Unknown periods do not contribute. Full coverage indicates confirmed dates only, not reconciliation or proof of payment.
 
@@ -20,14 +20,14 @@ Launch **artifacts/Windows/Household.exe** on Windows x64 after publishing. Keep
 
 1. Confirm the source, both dates and every decision. Choose **Save to ledger**. Create or unlock your local ledger with a unique passphrase of at least 12 characters. Keep it separately. There is no password reset.
 2. Check the whole original for government IDs and access keys before confirming. Automated checks catch recognized labels and formats and can miss unlabeled content. Skip a file if uncertain. Bank and card identifiers are allowed only inside the encrypted original.
-3. Confirm **Save reviewed statement**. The app checks the file again, verifies its encrypted archive, commits the statement and creates a verified encrypted snapshot. Only then can it remove the matching top-level Inbox copy. Files elsewhere stay in place. If backup fails, the ledger may already be saved. Resolve the issue and repeat the save to retry safely.
-4. Open **Ledger** to see posted decisions. **Open archived review** from the main ledger screen loads the original into memory. Save again to post changed classifications or periods. Posted movement identities and sources are fixed. Avoid changing posted links or source assignments. Coverage includes local reviews, even when unposted.
+3. Confirm **Save reviewed statement**. The app checks the file again, verifies its encrypted archive, commits the statement and creates a verified encrypted snapshot. Only then can it remove the matching top-level Inbox copy. Files elsewhere stay in place. If backup fails, the ledger may already be saved. Resolve the issue and repeat the save to retry safely. If cleanup was blocked, close other programs using the file and retry with the same original. After an interruption, unlock Ledger to check which statements were committed before editing.
+4. Open **Ledger** to see posted decisions. **Open archived review** from the main ledger screen loads the original into memory. Save again to post changed classifications or periods. Posted movement identities and sources are fixed. You can still link a new draft to an earlier posted purchase. Coverage includes local reviews, even when unposted.
 
 ## Recover on a fresh Windows profile
 
 Automatic snapshots accumulate under %LOCALAPPDATA%/HouseholdFinance/LedgerBackups. Each contains the complete ledger and archives. Monitor disk space. Use **Create encrypted backup** to keep a separate copy on a private external drive. Local copies alone cannot protect against drive loss.
 
-On a fresh profile, open **Ledger** before starting any reviews, enter the backup password and select the restore action. Choose a single ledger-backup folder. Restore requires an empty Ledger destination and checks database and archive integrity before activation. Unlock to rebuild a missing Review checkpoint. Existing review data stays in place. Unposted work remains tied to the original Windows profile. Keep damaged data separate for investigation.
+On a fresh profile, open **Ledger** before starting any reviews, enter the backup password and select the restore action. Choose a single ledger-backup folder. Restore requires an empty Ledger destination and checks database and archive integrity before activation. Unlock to rebuild a missing Review checkpoint. If prompted, unlock before editing an older or recovered review. If checkpoints disagree, the ledger restores posted sources, links, dates and decisions. Unrelated drafts stay available. Recheck any draft that was linked to a replaced purchase and review pending rows before saving. The app keeps a Windows-user-protected copy of the earlier checkpoint under Review as review.v1.*.displaced. Reopen Review after recovery. Unposted work remains tied to the original Windows profile. Keep damaged data separate for investigation.
 
 ## Collect statements
 

@@ -196,7 +196,8 @@ public partial class MainWindow : Window, IDisposable
             var selected=(Sources.SelectedItem as FileResult)?.Batch??0;
             ReviewJournal journal;
             try { journal=new ReviewJournal(folder); }
-            catch(Exception error) when((error is System.Security.Cryptography.CryptographicException or InvalidDataException)
+            catch(Exception error) when((error is System.Security.Cryptography.CryptographicException or
+                InvalidDataException or System.Text.Json.JsonException)
                 && File.Exists(Path.Combine(folder,"review.v1.previous")))
             {
                 if(MessageBox.Show(this,"The current checkpoint cannot be read. Recover the previous save? " +
@@ -205,6 +206,15 @@ public partial class MainWindow : Window, IDisposable
                     !=MessageBoxResult.Yes) return;
                 ReviewJournal.RecoverPrevious(folder);
                 journal=new ReviewJournal(folder);
+            }
+            if(!journal.HasLedgerProtection && LedgerStore.Exists(Path.Combine(Path.GetDirectoryName(folder)!,"Ledger")))
+            {
+                var ledger=new LedgerWindow(unlockForReview:true){Owner=this};
+                ledger.ShowDialog();
+                journal=new ReviewJournal(folder);
+                if(!journal.HasLedgerProtection) return;
+                if(ledger.ReviewReconciled)
+                    Status.Text="Posted review recovered. A protected copy of the earlier checkpoint was kept.";
             }
             new ReviewWindow(journal,displayed??downloads,selected,inbox.Folder){Owner=this}.ShowDialog();
         }

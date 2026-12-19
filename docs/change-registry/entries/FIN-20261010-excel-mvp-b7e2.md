@@ -112,6 +112,8 @@ The [implementation roadmap](../../development/IMPLEMENTATION-PLAN.md) covers M0
 
 ## Implementation and evidence
 
+2026-12-19 · M05/M06 working tree on master after 8f11684. Storage pins posted sources and evidence links under the review lock and reconciles divergent checkpoints on unlock. Desktop blocks stale posting and requests an unlock for legacy or recovered reviews. Unrelated drafts survive, affected links return to review and a protected displaced checkpoint stays local. No schema or settlement change. From finance_app with isolated SDK 10.0.405 ran dotnet restore --locked-mode, dotnet build -c Release --no-restore --no-incremental -v:q, dotnet test -c Release --no-build -v:q. Concurrent builds briefly contended for generated files. Serial repeat clean, 58/58 synthetic tests passed including older-backup recovery. dotnet publish Desktop -c Release --no-restore -o artifacts/Windows -v:q succeeded and restricted-PATH Household.exe --self-check exited 0. Separate PC and human review outstanding.
+
 2026-12-19 · M05/M06 and partial M10C on master after 2d9557b. Sol implemented ledger, retention checks, recovery and WPF workflows. Integrated reviewed posting, verified archive and automatic local backup before Inbox cleanup. Synthetic Hebrew tests cover changed inputs, duplicate retry, backup failure, tampering, restore and reclassification. Locked restore, non-incremental Release build (zero warnings/errors), 53 passing tests, self-contained win-x64 publish and restricted-PATH --self-check exit 0. Eight private exports passed read-only preview and screening. No originals posted or committed. SQLCipher upstream notice packaged. See SESSION-HANDOFF.md for limits and next checks.
 
 2026-12-19 · master db15983 plus review work in finance_app/{Desktop,Domain,Imports,Storage,Tests}. ReviewWindow connects source selection, explicit dates, batch decisions, overlap linking and gap lookup. ReviewJournal protects metadata with Windows user credentials independently of live ledger storage. Originals and transaction text remain outside the checkpoint.
@@ -145,7 +147,7 @@ Git history shows planning [PR #2](https://github.com/LizaFridman/Finance/pull/2
 
 ## Next action and blockers
 
-Finish M05/M06 posted identity safeguards, interrupted-save and independent Windows recovery checks from the handoff. Keep production deployment on hold.
+Rehearse independent Windows recovery and keyboard review from the handoff. Keep production deployment on hold.
 
 ## History
 
@@ -232,3 +234,6 @@ Finish M05/M06 posted identity safeguards, interrupted-save and independent Wind
 - 2026-10-10: Consolidated the initial finance-app request, Gemini-plan review, Excel-first narrowing, and fresh-start discussion into one planned intent. Recommendations are explicitly separated from user requirements.
 - 2026-10-10: Extended this active intent at the user's request with a full M00-M11 task breakdown, decisions ledger, shared session instructions and handoff. Both Codex and Claude Code are routed to the same maintained documents; Gemini plans are now historical references read only for a specific gap. Application status remains planned because the implementation has not begun.
 - 2026-10-10: Updated the root README at the user's request to distinguish the unverified legacy application from the planned replacement, link the maintained roadmap/registry, and label legacy commands as unverified reference commands. Removed stale machine-installation and feature-readiness claims. No application code changed.
+- 2026-12-19. Extended M05/M06 after direct master commit 8f11684 to protect posted identities and recover across divergent checkpoints. PostingTests adds sealed orphan restart, busy cleanup and changed-file retries. Locked restore and 3/3 focused cases passed outside the VSTest sandbox connection limit before journal changes.
+- 2026-12-19. Journal protection is persisted before SQL commit. Forced a deferred constraint failure at commit and verified rollback, editable draft recovery and single retry. Focused posting tests passed 4/4 with the working-tree storage changes.
+- 2026-12-19. Completed the requested safeguards and verified recovery against divergent and older related checkpoints. Next check is independent Windows recovery. No production release.

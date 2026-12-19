@@ -13,8 +13,18 @@
 3. Recovery. Storage/LedgerStore.cs and Desktop/LedgerWindow support passphrase unlock, external backup, staged empty-directory restore and rebuilding a missing posted review. Unposted reviews are Windows-user local. Existing reviews are preserved. Open Ledger before reviewing on a fresh profile.
 4. Verification. Locked restore and non-incremental Release build clean. 53 tests passed including recovery in fresh directories, tampering and blocked backup retry. Packaged restricted-PATH self-check returned 0 after fixing stale date readiness. Eight local files passed read-only preview and retention screening. No real posting. No production release.
 
+## Safeguards after 8f11684
+
+1. PostingTests.cs recreates a sealed orphan using an empty snapshot and a same-key archive. A busy Inbox file survives commit, a replacement survives retry, and the matching original is removed on restart with one movement and one evidence row. Isolated SDK locked restore passed. VSTest timed out connecting inside the sandbox. Outside it, dotnet test Tests -c Release --no-build --filter FullyQualifiedName~PostingTests passed 3/3 before journal changes.
+
+2. Storage/ReviewJournal.cs and LedgerRecords.cs protect posted sources and links before commit. Desktop review and unlock now reconcile local checkpoints. A deferred SQLite constraint in PostingTests forces failure at commit after protection is persisted. Restart reconciles the draft and retry succeeds. Isolated dotnet test Tests -c Release --no-restore --filter FullyQualifiedName~PostingTests passed 4/4 outside the sandbox.
+
+3. LedgerRecordTests.cs now checks stale windows, changed source/link attempts, divergent checkpoints, displaced copies and draft retention. README covers the unlock and retry flow. Release build passed with zero warnings or errors.
+
+4. Explicit restore also checks an older related backup. Its posted decisions win while unrelated drafts remain. Review keeps a Windows-user-protected review.v1.*.displaced copy of a divergent checkpoint. Inspect pending rows before reposting. The final suite passed 58/58. The self-contained Windows package passed --self-check with SDK paths removed. Overlapping builds caused a transient file lock, then a serial locked restore, non-incremental Release build and 58/58 tests passed with no warnings or errors. See registry for commands. No second PC or human keyboard rehearsal yet.
+
 ## Resume here
 
-- [ ] M05/M06. Prevent editing posted source/link identities into an unpostable local state. Exercise interrupted post and cleanup retries and recovery when a different review checkpoint exists. Keep agreed settlements unchanged.
+- [x] M05/M06 posted identities, different-checkpoint recovery and interrupted posting and cleanup retries. Settlement logic unchanged.
 - [ ] Rehearse recovery on a separate Windows PC with synthetic files, human keyboard review and loss of the original profile. Verify SQLCipher build support, patch policy and remaining third-party notices before deployment. Screening cannot identify every unlabeled secret. Full local snapshots accumulate without pruning.
 - [ ] M07 historical reconciliation follows these checks. No live settlement, sync or mobile yet. Preserve legacy files, local settings and personal data. Never stage private exports, credentials, databases or build artifacts.

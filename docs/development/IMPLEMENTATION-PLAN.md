@@ -71,7 +71,7 @@ Checked tasks have evidence in the registry. Dependencies identify the minimum p
 
 **Exit.** Import the same export twice, a renamed copy, a partial overlap and an annual export in both orders. Counts, reviewed decisions and obligations agree. Failed files remain recoverable. Never infer full statement coverage solely from first and last transaction dates.
 
-**M03–M06 in progress.** Reviewed statements now post to an encrypted ledger with linked evidence, audited choices and coverage, checked archival, automatic snapshots and fresh-directory restore. M10C has partial recovery coverage. Test a separate Windows PC, interrupted saves and changed posted links before real use. See SESSION-HANDOFF.md.
+**M03–M06 in progress.** Reviewed statements now post to an encrypted ledger with linked evidence, audited choices and coverage, checked archival, automatic snapshots and fresh-directory restore. M10C has partial recovery coverage. Synthetic restart, rollback, busy Inbox retry, posted identity and divergent checkpoint tests passed. Rehearse on a separate Windows PC before real use. See SESSION-HANDOFF.md.
 
 ## Phase 3 — Replace the monthly handover
 

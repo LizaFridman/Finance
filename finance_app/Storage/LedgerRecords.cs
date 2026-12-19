@@ -78,6 +78,9 @@ public sealed partial class Vault
         journal.ValidateMapping(digest,rows.Select(row=>(row.Sheet,row.Row,row.Fingerprint)));
         var items=file.Items.ToDictionary(i=>(i.Key.Sheet,i.Key.Row));
         using var tx=db.BeginTransaction();
+        var (_,previous)=ReadReviewHead(tx);
+        if(!journal.Follows(previous))
+            throw new InvalidOperationException("Unlock the ledger to reconcile a different review checkpoint.");
         using var revision=LedgerCommand(tx,"""
             INSERT INTO ledger_review VALUES(1,$revision,$checkpoint)
             ON CONFLICT(slot) DO UPDATE SET revision=excluded.revision,checkpoint=excluded.checkpoint
@@ -132,6 +135,7 @@ public sealed partial class Vault
             order.Parameters["$digest"].Value=journal.Files[index].Digest;
             order.ExecuteNonQuery();
         }
+        journal.ProtectPosting(digest,previous);
         tx.Commit();
     }
 
@@ -164,13 +168,7 @@ public sealed partial class Vault
     public ReviewJournal RestorePostedReview(string directory)
     {
         using var tx=db.BeginTransaction(deferred:true);
-        using var metadata=LedgerCommand(tx,"SELECT revision FROM ledger_review WHERE slot=1");
-        long revision;
-        using(var reader=metadata.ExecuteReader())
-        {
-            if(!reader.Read()) return new(directory);
-            revision=reader.GetInt64(0);
-        }
+        var (revision,checkpoint)=ReadReviewHead(tx);
 
         using var statements=LedgerCommand(tx,"""
             SELECT s.review_digest,s.bank,s.source,s.first_day,s.last_day,e.sheet,e.row_number,
@@ -202,7 +200,14 @@ public sealed partial class Vault
                 changes.Add(new(Guid.ParseExact(reader.GetString(0),"N"),(ReviewChoice)reader.GetInt32(1),
                     DateTimeOffset.Parse(reader.GetString(2),System.Globalization.CultureInfo.InvariantCulture)));
         tx.Commit();
-        return ReviewJournal.RestorePosted(directory,revision,files,changes);
+        return ReviewJournal.RestorePosted(directory,revision,checkpoint,files,changes);
+    }
+
+    (long Revision,Guid Checkpoint) ReadReviewHead(SqliteTransaction tx)
+    {
+        using var metadata=LedgerCommand(tx,"SELECT revision,checkpoint FROM ledger_review WHERE slot=1");
+        using var reader=metadata.ExecuteReader();
+        return reader.Read() ? (reader.GetInt64(0),Guid.ParseExact(reader.GetString(1),"N")) : (0,Guid.Empty);
     }
 
     public void CheckIntegrity()

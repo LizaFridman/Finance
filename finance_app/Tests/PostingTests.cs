@@ -1,10 +1,116 @@
 using Household.Desktop;
 using Household.Imports;
 using Household.Storage;
+using Microsoft.Data.Sqlite;
 using Xunit;
 
 public sealed class PostingTests
 {
+    [Fact]
+    public void FailedCommitAfterCheckpointWriteCanBeReconciledAndRetried()
+    {
+        var root=Directory.CreateTempSubdirectory();
+        try
+        {
+            string database=Path.Combine(root.FullName,"test.db");
+            byte[] key=System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
+            var review=new ReviewJournal(root.FullName);
+            string digest=new('A',64);
+            LedgerInput row=new(1,1,new(2026,11,1),null,-100,new('B',64));
+            review.Register(digest,new(true,1),row.Date,row.Date,[(1,1,row.Fingerprint)]);
+            review.Decide([new(digest,1,1)],ReviewChoice.Shared);
+            using(var vault=new Vault(database,key))
+            {
+                using var db=new SqliteConnection(new SqliteConnectionStringBuilder
+                {
+                    DataSource=database,Password=Convert.ToBase64String(key),Pooling=false
+                }.ToString());
+                db.Open();
+                using var cmd=db.CreateCommand();
+                // A deferred violation fails COMMIT after all writes have succeeded.
+                cmd.CommandText="""
+                    CREATE TABLE fault (id TEXT REFERENCES ledger_movements(id) DEFERRABLE INITIALLY DEFERRED);
+                    CREATE TRIGGER interrupt AFTER INSERT ON ledger_evidence BEGIN
+                        INSERT INTO fault VALUES ('missing');
+                    END;
+                    """;
+                cmd.ExecuteNonQuery();
+                Assert.Equal(19,Assert.Throws<SqliteException>(()=>vault.PostReviewed(review,digest,[row])).SqliteErrorCode);
+                Assert.True(new ReviewJournal(root.FullName).IsPosted(digest));
+                cmd.CommandText="DROP TRIGGER interrupt; DROP TABLE fault;";
+                cmd.ExecuteNonQuery();
+            }
+            using var reopened=new Vault(database,key,true);
+            Assert.Empty(reopened.ArchivedDigests());
+            Assert.Empty(reopened.LedgerLines());
+            var recovered=reopened.RestorePostedReview(root.FullName);
+            Assert.True(recovered.CanChangeSource(digest));
+            reopened.PostReviewed(recovered,digest,[row]);
+            Assert.Equal(ReviewChoice.Shared,Assert.Single(reopened.LedgerLines()).Choice);
+            reopened.CheckIntegrity();
+        }
+        finally { root.Delete(true); }
+    }
+
+    [Fact]
+    public void RestartWithSealedOrphanThenRetryBusyInboxWithoutDuplicatingEvidence()
+    {
+        var root=Directory.CreateTempSubdirectory();
+        try
+        {
+            const string pass="synthetic restart phrase";
+            string inbox=root.CreateSubdirectory("Inbox").FullName;
+            string path=Path.Combine(inbox,"statement.xls");
+            File.WriteAllText(path,InboxTests.Valid);
+            var batch=PreviewBatch.Read([path]);
+            var row=Assert.Single(batch.Preview.Rows);
+            string digest=batch.Preview.Digest(1);
+            string reviews=Path.Combine(root.FullName,"Review");
+            var review=new ReviewJournal(reviews);
+            review.Register(digest,new(true,1),new(2026,11,1),new(2026,11,30),
+                [(row.Entry.Sheet,row.Entry.Row,row.Fingerprint())]);
+            review.Decide([new(digest,row.Entry.Sheet,row.Entry.Row)],ReviewChoice.Shared);
+
+            // Recreate the on-disk boundary after sealing but before SQL commit
+            // using an empty snapshot and a genuine archive under the same key.
+            string seed=Path.Combine(root.FullName,"Seed");
+            string ledger=Path.Combine(root.FullName,"Ledger");
+            string empty;
+            using(var store=LedgerStore.Create(seed,pass))
+            {
+                empty=store.Backup(root.CreateSubdirectory("Snapshots").FullName);
+                store.Post(review,digest,File.ReadAllBytes(path),
+                    [new(row.Entry.Sheet,row.Entry.Row,row.Entry.Date,row.Entry.DebitDate,
+                        row.Entry.SignedAgorot,row.Fingerprint())]);
+            }
+            LedgerStore.Restore(empty,ledger,pass);
+            var archive=Assert.Single(Directory.GetFiles(Path.Combine(seed,"archives")));
+            string orphan=Path.Combine(ledger,"archives",Path.GetFileName(archive));
+            File.Copy(archive,orphan);
+            LedgerLine posted;
+            using(var store=LedgerStore.Open(ledger,pass))
+            using(var busy=File.OpenRead(path))
+            {
+                Assert.Empty(store.Digests());
+                Assert.Equal(new PostResult(false,true),LedgerPosting.Save(store,new(reviews),batch,1,inbox));
+                Assert.Equal(File.ReadAllBytes(archive),File.ReadAllBytes(orphan));
+                posted=Assert.Single(store.Lines());
+                Assert.Equal(1,posted.EvidenceCount);
+                Assert.True(File.Exists(path));
+            }
+            using var reopened=LedgerStore.Open(ledger,pass);
+            File.AppendAllText(path," ");
+            Assert.Throws<InvalidDataException>(()=>LedgerPosting.Save(reopened,new(reviews),batch,1,inbox));
+            Assert.Equal(InboxTests.Valid+" ",File.ReadAllText(path));
+            File.WriteAllText(path,InboxTests.Valid);
+            Assert.Equal(new PostResult(true,false),LedgerPosting.Save(reopened,new(reviews),PreviewBatch.Read([path]),1,inbox));
+            Assert.False(File.Exists(path));
+            Assert.Equal(posted,Assert.Single(reopened.Lines()));
+            Assert.Equal(digest,Assert.Single(reopened.Digests()));
+        }
+        finally { root.Delete(true); }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

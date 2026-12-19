@@ -21,7 +21,9 @@ public sealed record Match(ReviewKey Key,int FileNumber,Guid Movement,ReviewChoi
 public sealed class ReviewJournal
 {
     sealed record State(int Version,long Revision,List<ReviewedFile> Files,List<Decision> Changes,
-        Guid Checkpoint,List<ReviewEdit> Edits);
+        Guid Checkpoint,List<ReviewEdit> Edits,Guid? Generation=null,LedgerReview? Ledger=null,
+        bool NeedsLedgerCheck=false);
+    sealed record LedgerReview(Guid Checkpoint,Guid Previous,HashSet<string> Posted);
     sealed record ReviewEdit(DateTimeOffset When,string Digest,ReviewSource Source,DateOnly? Start,
         DateOnly? End,ReviewKey? Row=null,Guid? Previous=null,Guid? Current=null);
     readonly string path;
@@ -32,6 +34,8 @@ public sealed class ReviewJournal
     HashSet<ReviewKey> possible=[];
     public IReadOnlyList<ReviewedFile> Files=>state.Files;
     public long Revision=>state.Revision;
+    public bool HasLedgerProtection=>state.Ledger!=null && !state.NeedsLedgerCheck;
+    public bool ReconciledDifferentCheckpoint { get; private set; }
 
     public ReviewJournal(string directory)
     {
@@ -80,13 +84,25 @@ public sealed class ReviewJournal
     }
 
     internal Guid Checkpoint=>state.Checkpoint;
+    Guid Generation=>state.Generation??Checkpoint;
+    internal bool Follows(Guid checkpoint)=>checkpoint==Guid.Empty || checkpoint==Checkpoint
+        || state.Ledger?.Checkpoint==checkpoint || state.Ledger?.Previous==checkpoint;
+
+    public bool IsPosted(string digest)=>state.Ledger?.Posted.Contains(digest)==true;
     public void EnsureCurrent() { using var guard=LockCurrent(); }
-    internal IDisposable LockCurrent()
+    public void RefreshLedgerProtection() { using var guard=LockCurrent(refreshLedgerProtection:true); }
+
+    IDisposable LockFile()=>new FileStream(path+".lock",FileMode.OpenOrCreate,FileAccess.Write,FileShare.None);
+
+    internal IDisposable LockCurrent(bool refreshLedgerProtection=false)
     {
-        var guard=new FileStream(path+".lock",FileMode.OpenOrCreate,FileAccess.Write,FileShare.None);
+        var guard=LockFile();
         try
         {
-            if(Read().Checkpoint!=state.Checkpoint) throw new IOException("Reopen to load newer decisions.");
+            var current=Read();
+            if(refreshLedgerProtection && current.Checkpoint==Checkpoint) state=current;
+            if((current.Generation??current.Checkpoint)!=Generation)
+                throw new IOException("Reopen to load newer decisions.");
             return guard;
         }
         catch { guard.Dispose(); throw; }
@@ -99,17 +115,92 @@ public sealed class ReviewJournal
         Write(next);
     }
 
-    internal static ReviewJournal RestorePosted(string directory,long revision,
+    // Called while both the review lock and a validated ledger transaction are held.
+    // Persist protection before committing the evidence so a crash cannot expose it to edits.
+    internal void ProtectPosting(string digest,Guid previous)
+    {
+        if(IsPosted(digest) && state.Ledger?.Checkpoint==Checkpoint) return;
+        HashSet<string> posted=[..state.Ledger?.Posted??[],digest];
+        Write(state with {Ledger=new(Checkpoint,previous,posted)});
+    }
+
+    internal static ReviewJournal RestorePosted(string directory,long revision,Guid checkpoint,
         List<ReviewedFile> files,List<Decision> choices)
     {
         var journal=new ReviewJournal(directory);
         using var guard=journal.LockCurrent();
-        if(journal.Checkpoint==Guid.Empty)
-            journal.Write(new(1,checked(revision+1),files,choices,Guid.NewGuid(),[]));
+        journal.ReconcilePosted(revision,checkpoint,files,choices);
         return journal;
     }
 
+    public static void RequireLedgerCheck(string directory)
+    {
+        if(!File.Exists(Path.Combine(directory,"review.v1"))) return;
+        ReviewJournal journal;
+        try { journal=new(directory); }
+        catch(Exception error) when(error is CryptographicException or InvalidDataException or JsonException)
+        {
+            // An unreadable checkpoint already blocks review. RecoverPrevious also sets this flag.
+            return;
+        }
+        using var guard=journal.LockCurrent();
+        if(journal.HasLedgerProtection) journal.Write(journal.state with {NeedsLedgerCheck=true});
+    }
+
+    void ReconcilePosted(long revision,Guid checkpoint,List<ReviewedFile> files,List<Decision> postedChoices)
+    {
+        var posted=files.Select(file=>file.Digest).ToHashSet();
+        var incompatible=files.Where(file=>
+        {
+            var local=Find(file.Digest);
+            return local is null || local.Source!=file.Source || local.Items.Length!=file.Items.Length ||
+                file.Items.Any(item=>items.GetValueOrDefault(item.Key)!=item);
+        }).ToArray();
+        bool follows=Follows(checkpoint) && Revision>=revision &&
+            (checkpoint==Guid.Empty || !state.NeedsLedgerCheck || Checkpoint==checkpoint);
+        if(follows && incompatible.Length==0)
+        {
+            if(!HasLedgerProtection || state.Ledger?.Posted.SetEquals(posted)!=true || !FollowsLedger(checkpoint))
+                Write(state with {Ledger=new(checkpoint,Guid.Empty,posted),NeedsLedgerCheck=false});
+            return;
+        }
+
+        var postedMovements=files.SelectMany(file=>file.Items).Select(item=>item.Movement).ToHashSet();
+        var displacedMovements=incompatible.Select(file=>Find(file.Digest)).OfType<ReviewedFile>()
+            .SelectMany(file=>file.Items).Select(item=>item.Movement)
+            .Where(movement=>!postedMovements.Contains(movement)).ToHashSet();
+        // A draft linked to a displaced identity needs another explicit overlap review.
+        var draftMovements=displacedMovements.ToDictionary(movement=>movement,_=>Guid.NewGuid());
+        var drafts=state.Files.Where(file=>!posted.Contains(file.Digest)).Select(file=>file with
+        {
+            Items=file.Items.Select(item=>draftMovements.TryGetValue(item.Movement,out var replacement)
+                ? item with {Movement=replacement} : item).ToArray()
+        });
+        var draftChoices=state.Changes.Where(choice=>!postedMovements.Contains(choice.Movement)
+            && !displacedMovements.Contains(choice.Movement));
+        if(Checkpoint!=Guid.Empty)
+        {
+            File.Copy(path,path+"."+Guid.NewGuid().ToString("N")+".displaced");
+            ReconciledDifferentCheckpoint=true;
+        }
+        var draftEdits=state.Edits.Where(edit=>!posted.Contains(edit.Digest));
+        Write(new(1,checked(Math.Max(Revision,revision)+1),[..files,..drafts],
+            [..postedChoices,..draftChoices],Guid.NewGuid(),[..draftEdits],Ledger:new(checkpoint,Guid.Empty,posted)));
+    }
+
+    bool FollowsLedger(Guid checkpoint)=>state.Ledger?.Checkpoint==checkpoint ||
+        state.Ledger?.Previous==checkpoint;
+
     void Write(State next)
+    {
+        next=next with {Generation=Guid.NewGuid(),
+            Checkpoint=next.Checkpoint==Guid.Empty?Guid.NewGuid():next.Checkpoint};
+        Persist(path,next,path+".previous");
+        state=next;
+        Index();
+    }
+
+    static void Persist(string path,State next,string previous)
     {
         byte[] data=JsonSerializer.SerializeToUtf8Bytes(next);
         string temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
@@ -121,10 +212,8 @@ public sealed class ReviewJournal
                 output.Write(encrypted);
                 output.Flush(true);
             }
-            if(File.Exists(path)) File.Replace(temp,path,path+".previous");
+            if(File.Exists(path)) File.Replace(temp,path,previous);
             else File.Move(temp,path);
-            state=next;
-            Index();
         }
         finally
         {
@@ -166,17 +255,10 @@ public sealed class ReviewJournal
                 Decode(file);
                 throw new InvalidOperationException("Current checkpoint is readable.");
             }
-            catch(CryptographicException) { }
+            catch(Exception error) when(error is CryptographicException or InvalidDataException or JsonException) { }
         }
-        string temp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
-        try
-        {
-            File.Copy(file+".previous",temp);
-            if(Decode(temp).Revision!=backup.Revision) throw new InvalidDataException();
-            if(File.Exists(file)) File.Replace(temp,file,file+"."+Guid.NewGuid().ToString("N")+".damaged");
-            else File.Move(temp,file);
-        }
-        finally { if(File.Exists(temp)) File.Delete(temp); }
+        Persist(file,backup with {Generation=Guid.NewGuid(),NeedsLedgerCheck=true},
+            file+"."+Guid.NewGuid().ToString("N")+".damaged");
     }
 
     public void Register(string digest,ReviewSource source,DateOnly? start,DateOnly? end,
@@ -185,6 +267,8 @@ public sealed class ReviewJournal
         if(!Valid(digest) || source.Number<1 || (start==null)!=(end==null) || start>end)
             throw new ArgumentException("Check the source and period.");
         var prior=Find(digest);
+        if(prior!=null && prior.Source!=source && IsPosted(digest))
+            throw new InvalidOperationException("The posted statement source is fixed.");
         if(prior!=null && prior.Source!=source && (prior.Source.Bank!=source.Bank || !CanChangeSource(digest)))
             throw new InvalidOperationException("Unlink overlapping purchases before changing source.");
         var mapped=rows.Select(r=>
@@ -235,13 +319,16 @@ public sealed class ReviewJournal
     }
 
     public bool Linked(ReviewKey key) => linked.Contains(items[key].Movement);
-    public bool CanChangeSource(string digest) => Find(digest)?.Items.All(i=>!linked.Contains(i.Movement))??true;
-    public bool CanUnlink(ReviewKey key) => Linked(key) && state.Files.TakeWhile(f=>f.Digest!=key.Digest)
+    public bool CanChangeSource(string digest) => !IsPosted(digest) &&
+        (Find(digest)?.Items.All(i=>!linked.Contains(i.Movement))??true);
+    public bool CanUnlink(ReviewKey key) => !IsPosted(key.Digest) && Linked(key) &&
+        state.Files.TakeWhile(f=>f.Digest!=key.Digest)
         .Any(f=>f.Items.Any(i=>i.Movement==items[key].Movement));
-    public bool Possible(ReviewKey key) => possible.Contains(key) && !Linked(key);
+    public bool Possible(ReviewKey key) => !IsPosted(key.Digest) && possible.Contains(key) && !Linked(key);
 
     public void Link(ReviewKey key,Guid? target)
     {
+        if(IsPosted(key.Digest)) throw new InvalidOperationException("The posted statement links are fixed.");
         var current=items[key];
         if(target!=null && (Linked(key) || Choice(key)!=ReviewChoice.Pending ||
             !Matches(key).Any(x=>x.Movement==target))) throw new InvalidOperationException("Check the match.");

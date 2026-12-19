@@ -212,8 +212,19 @@ public partial class ReviewWindow : Window
             return;
         try
         {
-            new LedgerWindow(store => LedgerPosting.Save(store, journal, preview, statement.Number, inboxDirectory))
-                { Owner = this }.ShowDialog();
+            var ledger = new LedgerWindow(store =>
+            {
+                journal.RefreshLedgerProtection();
+                return LedgerPosting.Save(store, journal, preview, statement.Number, inboxDirectory);
+            }) { Owner = this };
+            ledger.ShowDialog();
+            if (ledger.ReviewReconciled)
+            {
+                Close();
+                return;
+            }
+            journal.RefreshLedgerProtection();
+            DisplayStatement(statement);
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {

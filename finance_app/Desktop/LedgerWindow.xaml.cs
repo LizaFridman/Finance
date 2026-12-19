@@ -27,11 +27,20 @@ public partial class LedgerWindow : Window
     readonly string reviewDirectory = Path.Combine(AppFolder, "Review");
     readonly Func<LedgerStore, PostResult>? save;
     LedgerStore? store;
+    readonly bool unlockForReview;
+    bool reviewReconciled;
     internal Household.Imports.PreviewBatch? Reopened { get; private set; }
+    internal bool ReviewReconciled => reviewReconciled;
     bool busy;
     bool exists;
 
     public LedgerWindow() : this(null) { }
+
+    internal LedgerWindow(bool unlockForReview) : this(null)
+    {
+        this.unlockForReview = unlockForReview;
+        Prompt.Text = "Unlock the ledger to load and protect posted statement identities before opening review.";
+    }
 
     internal LedgerWindow(Func<LedgerStore, PostResult>? save)
     {
@@ -62,13 +71,13 @@ public partial class LedgerWindow : Window
         ClearPasswords();
         await Run(async () =>
         {
-            store = await Task.Run(() =>
+            (store,reviewReconciled) = await Task.Run(() =>
             {
                 var active = exists ? LedgerStore.Open(directory, password) : LedgerStore.Create(directory, password);
                 try
                 {
-                    active.RestorePostedReview(reviewDirectory);
-                    return active;
+                    var review = active.RestorePostedReview(reviewDirectory);
+                    return (active, review.ReconciledDifferentCheckpoint);
                 }
                 catch
                 {
@@ -79,8 +88,14 @@ public partial class LedgerWindow : Window
             Credentials.Visibility = Visibility.Collapsed;
             LedgerActions.Visibility = Visibility.Visible;
             await RefreshRows();
+            if (reviewReconciled)
+            {
+                Post.IsEnabled = false;
+                Notice.Text = "Posted review recovered. A protected copy of the earlier checkpoint was kept. Reopen review to continue.";
+            }
         }, exists ? "Could not unlock the ledger. Check the password and local folder access."
             : "Could not create the ledger. Check local folder access.");
+        if (unlockForReview && store != null) Close();
     }
 
     async void RestoreLedger(object sender, RoutedEventArgs e)
@@ -99,9 +114,13 @@ public partial class LedgerWindow : Window
         ClearPasswords();
         await Run(async () =>
         {
-            await Task.Run(() => LedgerStore.Restore(dialog.FolderName, directory, password));
+            await Task.Run(() =>
+            {
+                ReviewJournal.RequireLedgerCheck(reviewDirectory);
+                LedgerStore.Restore(dialog.FolderName, directory, password);
+            });
             RefreshCredentials();
-            Notice.Text = "Backup verified and restored. Unlock the ledger to open its posted review. Unposted edits stay on the original PC.";
+            Notice.Text = "Backup verified and restored. Unlock the ledger to open its posted review.";
         }, "Could not restore the backup. Check the backup folder, password and that the local ledger folder is empty.");
     }
 

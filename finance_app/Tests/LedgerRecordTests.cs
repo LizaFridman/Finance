@@ -92,14 +92,18 @@ public sealed class LedgerRecordTests : IDisposable
         Assert.Throws<InvalidOperationException>(()=>vault.PostReviewed(review,First,[Row with {Row=2}]));
         vault.PostReviewed(review,First,[Row]);
         Assert.Throws<InvalidOperationException>(()=>vault.PostReviewed(review,First,[Row with {DebitDate=null}]));
-        Register(review,First,new(true,2),Row);
-        Assert.Throws<InvalidOperationException>(()=>vault.PostReviewed(review,First,[Row]));
+        Assert.False(Review().CanChangeSource(First));
+        Assert.Throws<InvalidOperationException>(()=>Register(review,First,new(true,2),Row));
+        var correctedStart=Start.AddDays(-1);
+        review.Register(First,Bank,correctedStart,End,[(Row.Sheet,Row.Row,Row.Fingerprint)]);
+        vault.PostReviewed(review,First,[Row]);
+        Assert.Equal(correctedStart,Review().Find(First)!.Start);
         Assert.Equal(Bank,Assert.Single(vault.LedgerLines()).Source);
         vault.CheckIntegrity();
     }
 
     [Fact]
-    public void PostedEvidenceCannotBeReassignedAfterAnUnlink()
+    public void PostedEvidenceCannotBeUnlinkedOrReassigned()
     {
         using var vault=new Vault(Database,key);
         var review=Review();
@@ -107,13 +111,24 @@ public sealed class LedgerRecordTests : IDisposable
         review.Decide([Key(First)],ReviewChoice.Shared);
         Register(review,Second,Bank,Row);
         review.Link(Key(Second),Assert.Single(review.Matches(Key(Second))).Movement);
+        var beforePost=Review();
         vault.PostReviewed(review,Second,[Row]);
+        Assert.Throws<IOException>(()=>beforePost.Link(Key(Second),null));
+        var reopened=Review();
+        Assert.False(reopened.CanUnlink(Key(Second)));
+        Assert.Throws<InvalidOperationException>(()=>reopened.Link(Key(Second),null));
 
-        review.Link(Key(Second),null);
-        review.Decide([Key(Second)],ReviewChoice.Personal);
-        Assert.Throws<InvalidOperationException>(()=>vault.PostReviewed(review,Second,[Row]));
-        Assert.Equal(ReviewChoice.Shared,Assert.Single(vault.LedgerLines()).Choice);
-        Assert.Equal(Second,Assert.Single(vault.ArchivedDigests()));
+        Register(reopened,Third,Bank,Row);
+        reopened.Decide([Key(Third)],ReviewChoice.Personal);
+        vault.PostReviewed(reopened,Third,[Row]);
+        reopened.Decide([Key(Third)],ReviewChoice.Pending);
+        Assert.False(reopened.Possible(Key(Third)));
+        var earlier=Assert.Single(reopened.Matches(Key(Third))).Movement;
+        Assert.Throws<InvalidOperationException>(()=>reopened.Link(Key(Third),earlier));
+        reopened.Decide([Key(Third)],ReviewChoice.Excluded);
+        vault.PostReviewed(reopened,Third,[Row]);
+        Assert.Contains(vault.LedgerLines(),line=>line.Movement==earlier && line.Choice==ReviewChoice.Shared);
+        Assert.Contains(vault.LedgerLines(),line=>line.Movement!=earlier && line.Choice==ReviewChoice.Excluded);
     }
 
     [Fact]
@@ -185,13 +200,94 @@ public sealed class LedgerRecordTests : IDisposable
         Assert.Equal(revision+1,restored.Revision);
         Assert.Equal(new[]{First,Second},restored.Files.Select(file=>file.Digest));
         Assert.Equal(End,restored.Find(First)!.End);
-        Assert.True(restored.CanUnlink(Key(Second)));
+        Assert.False(restored.CanUnlink(Key(Second)));
         Assert.Equal(first,Assert.Single(restored.Find(Second)!.Items).Movement);
         Assert.Equal(ReviewChoice.Shared,restored.Choice(Key(Second)));
         restored.Decide([Key(Second)],ReviewChoice.Excluded);
         vault.PostReviewed(restored,Second,[Row]);
         Assert.Equal(ReviewChoice.Excluded,Assert.Single(vault.LedgerLines()).Choice);
         Assert.Throws<InvalidOperationException>(()=>vault.PostReviewed(review,First,[Row]));
+    }
+
+    [Fact]
+    public void RecoveryUsesPostedIdentitiesOverDifferentNewerCheckpointAndKeepsDrafts()
+    {
+        using var vault=new Vault(Database,key);
+        var posted=Review();
+        Register(posted,First,Bank,Row);
+        posted.Decide([Key(First)],ReviewChoice.Shared);
+        vault.PostReviewed(posted,First,[Row]);
+        var movement=Assert.Single(vault.LedgerLines()).Movement;
+
+        var otherDirectory=directory.CreateSubdirectory("other");
+        var other=new ReviewJournal(otherDirectory.FullName);
+        Register(other,First,Card,Row);
+        other.Decide([Key(First)],ReviewChoice.Excluded);
+        Register(other,Second,Card,Row);
+        other.Link(Key(Second),Assert.Single(other.Matches(Key(Second))).Movement);
+        Register(other,Third,Bank,Row);
+        other.Decide([Key(Third)],ReviewChoice.Personal);
+        Assert.True(other.Revision>posted.Revision);
+        Assert.Throws<InvalidOperationException>(()=>vault.PostReviewed(other,Third,[Row]));
+        var earlier=File.ReadAllBytes(Path.Combine(otherDirectory.FullName,"review.v1"));
+
+        var reconciled=vault.RestorePostedReview(otherDirectory.FullName);
+        Assert.True(reconciled.ReconciledDifferentCheckpoint);
+        Assert.Equal(earlier,File.ReadAllBytes(Assert.Single(otherDirectory.GetFiles("*.displaced")).FullName));
+        Assert.Throws<IOException>(()=>other.Decide([Key(Third)],ReviewChoice.Excluded));
+        Assert.Equal(Bank,reconciled.Find(First)!.Source);
+        Assert.Equal(movement,Assert.Single(reconciled.Find(First)!.Items).Movement);
+        Assert.Equal(ReviewChoice.Shared,reconciled.Choice(Key(First)));
+        Assert.False(reconciled.CanChangeSource(First));
+        Assert.Equal(Card,reconciled.Find(Second)!.Source);
+        Assert.Equal(ReviewChoice.Pending,reconciled.Choice(Key(Second)));
+        Assert.Equal(ReviewChoice.Personal,reconciled.Choice(Key(Third)));
+        Assert.False(vault.RestorePostedReview(otherDirectory.FullName).ReconciledDifferentCheckpoint);
+        vault.PostReviewed(reconciled,Third,[Row]);
+        Assert.Equal(2,vault.LedgerLines().Count);
+
+        reconciled.Decide([Key(First)],ReviewChoice.Personal);
+        var withLocalEdits=vault.RestorePostedReview(otherDirectory.FullName);
+        Assert.Equal(ReviewChoice.Personal,withLocalEdits.Choice(Key(First)));
+        vault.PostReviewed(withLocalEdits,First,[Row]);
+        Assert.Equal(ReviewChoice.Personal,Assert.Single(vault.LedgerLines(),line=>line.Movement==movement).Choice);
+    }
+
+    [Fact]
+    public void PreviousCheckpointMustBeCheckedEvenWhenTheLedgerIsEmpty()
+    {
+        using var vault=new Vault(Database,key);
+        var review=vault.RestorePostedReview(directory.FullName);
+        Assert.True(review.HasLedgerProtection);
+        Register(review,First,Bank,Row);
+        File.Delete(Path.Combine(directory.FullName,"review.v1"));
+        ReviewJournal.RecoverPrevious(directory.FullName);
+        Assert.False(Review().HasLedgerProtection);
+        Assert.True(vault.RestorePostedReview(directory.FullName).HasLedgerProtection);
+    }
+
+    [Fact]
+    public void RestoringAnOlderLedgerUsesItsDecisionsEvenWhenTheLocalReviewDescendsFromIt()
+    {
+        using var live=new Vault(Database,key);
+        var local=Review();
+        Register(local,First,Bank,Row);
+        local.Decide([Key(First)],ReviewChoice.Shared);
+        live.PostReviewed(local,First,[Row]);
+
+        string backup=Path.Combine(directory.FullName,"backup.db");
+        live.Snapshot(backup,key);
+        local.Decide([Key(First)],ReviewChoice.Personal);
+        live.PostReviewed(local,First,[Row]);
+        ReviewJournal.RequireLedgerCheck(directory.FullName);
+
+        using var restored=new Vault(backup,key,true);
+        var reconciled=restored.RestorePostedReview(directory.FullName);
+        Assert.True(reconciled.ReconciledDifferentCheckpoint);
+        Assert.True(reconciled.HasLedgerProtection);
+        Assert.Equal(ReviewChoice.Shared,reconciled.Choice(Key(First)));
+        Assert.Equal(ReviewChoice.Personal,Assert.Single(live.LedgerLines()).Choice);
+        Assert.Single(directory.GetFiles("*.displaced"));
     }
 
     public void Dispose()
