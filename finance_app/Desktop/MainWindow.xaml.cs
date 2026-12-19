@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using Household.Domain;
 using Household.Imports;
 using Household.Storage;
@@ -21,6 +22,11 @@ public partial class MainWindow : Window, IDisposable
             ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
     }
     readonly Vault? store;
+    readonly Inbox inbox=new(Path.Combine(Environment.GetFolderPath(
+        Environment.SpecialFolder.LocalApplicationData),"HouseholdFinance","Inbox"));
+    readonly DispatcherTimer monitor=new() { Interval=TimeSpan.FromSeconds(3) };
+    PreviewBatch? downloads;
+    bool scanning;
     readonly Entry[] sample = [
         new(1,1,new(2026,1,8),new(2026,1,15),"מכולת השכונה", -35000,"ILS",""),
         new(1,2,new(2026,1,9),new(2026,1,15),"חנות לחיות • Cats", -12000,"ILS",""),
@@ -29,10 +35,12 @@ public partial class MainWindow : Window, IDisposable
     List<Line> lines=[];
     bool preview, busy;
     string summary="";
-    public MainWindow(bool checking=false)
+    public MainWindow(bool checking=false,string? testDirectory=null)
     {
         InitializeComponent();
-        if (!checking)
+        if(checking && testDirectory!=null)
+            store=Vault.Rehearsal(testDirectory);
+        else if (!checking)
         {
             try
             {
@@ -42,10 +50,19 @@ public partial class MainWindow : Window, IDisposable
             catch { /* Fail closed and label the unsaved rehearsal. */ }
         }
         LoadPractice();
+        if(!checking)
+        {
+            InboxNotice.Text="Checking the local Inbox…";
+            monitor.Tick+=Scan;
+            Loaded+=Scan;
+            monitor.Start();
+        }
     }
     void LoadPractice()
     {
         preview=false;
+        Report.Visibility=Visibility.Collapsed;
+        Sources.ItemsSource=null;
         lines=sample.Select(x=>new Line(x,store?.Load($"v1:{x.Row}")??"Pending")).ToList();
         Refresh();
     }
@@ -64,7 +81,9 @@ public partial class MainWindow : Window, IDisposable
     {
         if (Rows==null) return;
         string query=Statements.Clean(Filter.Text);
-        var visible=lines.Where(x=>x.Description.Contains(query,StringComparison.OrdinalIgnoreCase)).ToList();
+        int source=(Sources.SelectedItem as FileResult)?.Batch??-1;
+        var visible=lines.Where(x=>(source<0 || x.Batch==source) &&
+            x.Description.Contains(query,StringComparison.OrdinalIgnoreCase)).ToList();
         Rows.ItemsSource=visible;
         Rows.SelectedItem=visible.FirstOrDefault(x=>x.Decision=="Pending")??visible.FirstOrDefault();
         if(Rows.SelectedItem!=null) Rows.ScrollIntoView(Rows.SelectedItem);
@@ -106,49 +125,106 @@ public partial class MainWindow : Window, IDisposable
         if(e.Data.GetData(DataFormats.FileDrop) is string[] { Length:>0 } files)
             await PreviewFiles(files);
     }
+    void SourceChanged(object sender,SelectionChangedEventArgs e)
+    {
+        SourceDetail.Text=(Sources.SelectedItem as FileResult)?.Detail??"";
+        Search(null,null);
+    }
+    void OpenInbox(object sender,RoutedEventArgs e)
+    {
+        try
+        {
+            inbox.EnsureLocal();
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(inbox.Folder)
+                {UseShellExecute=true});
+        }
+        catch { InboxNotice.Text="Could not open the local folder. Check access or use Open Excel."; }
+    }
+
+    async void Scan(object? sender,EventArgs e)
+    {
+        if(scanning) return;
+        scanning=true;
+        try
+        {
+            var snapshot=await Task.Run(inbox.Poll);
+            if(snapshot==null) return;
+            var result=await Task.Run(()=>PreviewBatch.Read(snapshot.Select(x=>x.Path)));
+            if(!result.NeedsRetry) inbox.Acknowledge(snapshot);
+            downloads=result;
+            ViewInbox.Visibility=snapshot.Length>0?Visibility.Visible:Visibility.Collapsed;
+            InboxNotice.Text=snapshot.Length==0?"Inbox empty. Waiting for Excel downloads.":
+                $"Inbox · {Summary(result)}"+(result.NeedsRetry?" · Retrying busy files":"");
+        }
+        catch(Exception ex) when(ex is not OutOfMemoryException)
+        {
+            InboxNotice.Text="Inbox unavailable. Check local folder permissions.";
+        }
+        finally { scanning=false; }
+    }
+    void ShowInbox(object sender,RoutedEventArgs e)
+    {
+        if(!busy && downloads!=null) Display(downloads);
+    }
+    static string Summary(PreviewBatch batch)
+    {
+        int failed=batch.Results.Count-batch.Preview.Files-batch.Preview.DuplicateFiles;
+        return $"{batch.Preview.Files} read · {batch.Preview.DuplicateFiles} duplicates · {failed} need attention";
+    }
+    void Display(PreviewBatch batch)
+    {
+        lines=batch.Preview.Rows.Select(x=>new Line(x.Entry,x.PossibleOverlap?"Check match":"Preview",x.Batch)).ToList();
+        summary=Summary(batch);
+        preview=true;
+        Report.Visibility=Visibility.Visible;
+        Sources.ItemsSource=new FileResult[]{new("",-1,
+            $"{lines.Count} rows · Select a file to see its checks and activity dates. Coverage is unverified.")}
+            .Concat(batch.Results).ToArray();
+        Sources.SelectedIndex=lines.Count==0?1:0;
+        Refresh();
+    }
     async Task PreviewFiles(string[] paths)
     {
         if(busy) return;
         busy=true;
         Open.IsEnabled=Practice.IsEnabled=false;
         Status.Text="Checking statement…";
-        int index=0;
         try
         {
-            var entries=await Task.Run(()=>
-            {
-                var batch=new Household.Imports.Preview();
-                foreach(string path in paths)
-                {
-                    index++;
-                    if(Path.GetExtension(path).ToLowerInvariant() is not (".xlsx" or ".xls"))
-                        throw new InvalidDataException();
-                    using var stream=File.OpenRead(path);
-                    batch.Add(stream);
-                }
-                return batch;
-            });
+            var entries=await Task.Run(()=>PreviewBatch.Read(paths));
             if(!IsVisible) return;
-            lines=entries.Rows.Select(x=>new Line(x.Entry,x.PossibleOverlap?"Check match":"Preview",x.Batch)).ToList();
-            summary=$"{entries.Files} files · {lines.Count} rows · {entries.DuplicateFiles} duplicates skipped";
-            preview=true;
-            Refresh();
+            Display(entries);
         }
         catch(Exception ex) when (ex is not OutOfMemoryException)
         {
-            Status.Text=$"Could not verify file {index}. Check the export layout and totals. Previous view unchanged.";
+            Status.Text="Preview unavailable. Check the selected exports.";
         }
         finally { busy=false; Open.IsEnabled=Practice.IsEnabled=true; }
     }
-    public bool CheckLayout()
+    public bool CheckLayout(bool resume)
     {
         Measure(new Size(1000,760));
         Arrange(new Rect(0,0,1000,760));
         UpdateLayout();
+        if(Rows.SelectedItem is not Line current || current.Source.Row!=(resume?2:1)) return false;
+        if(!new[]{Open,InboxButton,Share,Private,Reset}.All(x=>x.Focusable && x.IsTabStop)) return false;
         Filter.Text="מכולת";
-        return Rows.Items.Count==1 && Rows.SelectedItem is Line { Direction:FlowDirection.RightToLeft }
-            && Share.IsEnabled && Open.Focusable;
+        if(Rows.Items.Count!=1 || Rows.SelectedItem is not Line { Direction:FlowDirection.RightToLeft } line)
+            return false;
+        if(resume) return line.Decision=="Shared";
+        Share.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(lines[0].Decision!="Shared") return false;
+        var demo=new PreviewBatch();
+        demo.Results.Add(new FileResult("בדיקה.xls",0,"Unsupported example"));
+        Display(demo);
+        if(SourceDetail.Text!="Unsupported example" || Rows.Items.Count!=0) return false;
+        Practice.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        return Rows.SelectedItem is Line { Source.Row:2 };
     }
-    public void Dispose()=>store?.Dispose();
+    public void Dispose()
+    {
+        monitor.Stop();
+        store?.Dispose();
+    }
     protected override void OnClosed(EventArgs e) { Dispose(); base.OnClosed(e); }
 }

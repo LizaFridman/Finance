@@ -6,6 +6,12 @@ Launch **artifacts/Windows/Household.exe** on Windows x64 after publishing. Keep
 
 **Preview.** Alt+O or drop supported files to inspect an entire batch. Search Hebrew or English. Control totals are required for the supported card layout. Bank amounts use signed account movements. Matching file contents are skipped within a batch. Check match indicates possible overlapping exports. The preview does not move, log, classify or archive user files. No live balance can be inferred from preview totals. Return to practice with Alt+R.
 
+## Collect statements
+
+**Inbox.** Alt+I opens %LOCALAPPDATA%/HouseholdFinance/Inbox. Save original exports there. The app checks the top level on launch and every three seconds while open. It waits for two stable scans, skips temporary files and links, and retries busy downloads. Alt+D shows the latest available batch. A new download updates the notice without replacing the current review. Ordinary source files in the Inbox remain unencrypted until you remove them. Use a private Windows login.
+
+**File checks.** Select a file in the results list to see its status and filter rows. Activity dates describe observed rows only. They do not prove that an entire budget period is covered. If a file fails, other files remain reviewable. The preview never moves, deletes or archives originals.
+
 ## Build from this directory
 
 Use the x64 .NET 10 SDK selected by global.json. If using the isolated SDK on this workstation, first run these lines in PowerShell.

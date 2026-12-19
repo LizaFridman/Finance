@@ -3,7 +3,7 @@ id: FIN-20261010-excel-mvp-b7e2
 title: Reliable Excel-first replacement
 status: in_progress
 created: 2026-10-10
-updated: 2026-12-18
+updated: 2026-12-19
 depends_on: []
 related: [FIN-20261010-registry-a4d1]
 target_version: null
@@ -112,6 +112,10 @@ The [implementation roadmap](../../development/IMPLEMENTATION-PLAN.md) covers M0
 
 ## Implementation and evidence
 
+2026-12-19 · master 1a1f51b plus Inbox and storage changes in finance_app/{Desktop,Imports,Storage,Tests}. From finance_app using the isolated SDK, ran dotnet restore --locked-mode, dotnet build -c Release --no-restore --no-incremental -v:q, dotnet test -c Release --no-build -v:q, dotnet publish Desktop -c Release --no-restore -o artifacts/Windows -v:q. Zero warnings and errors, 28/28 passed. Hidden Household.exe --self-check exited 0 with SDK paths removed. Verified Hebrew search, control focusability and restart on synthetic data. PowerShell PreviewBatch.Read over authorised Excel samples reported 8/8 accepted with matching controls after build. Earlier probe during rebuild lacked the output DLL and was rerun after completion.
+
+Tests cover partial batch failure, file locks, scope of Inbox scans, malformed references, cached formulas, quota rollback and repeated overlapping confirmations after restart. No raw financial data persisted. [Native SQLCipher package](https://www.nuget.org/packages/SQLitePCLRaw.lib.e_sqlcipher/2.1.11) notes unsupported binaries. Review [upstream licence obligations](https://www.zetetic.net/sqlcipher/license/) separately before production distribution. No sign-off implied by synthetic tests.
+
 2026-12-18 Windows preview · master b910c7c plus working-tree changes. M00 inventory and M02 domain cases verified. M01 and M03–M06 partial. Changes in finance_app/{Domain,Imports,Storage,Desktop,Tests}, isolated SDK selection and lock files, README and development guides. External inputs stay read-only.
 
 - Verified Microsoft SDK archive against its published SHA-512 and extracted 10.0.405 under ignored artifacts. From finance_app using the [documented environment](../../finance_app/README.md), ran `dotnet restore --locked-mode`, `dotnet build -c Release --no-restore -v:q`, `dotnet test -c Release --no-build -v:q`, `dotnet publish Desktop -c Release --no-restore -o artifacts/Windows -v:q` and `Household.exe --self-check`. Zero build warnings/errors, 19/19 synthetic tests, hidden WPF layout/search check exit 0. Sandbox testhost connection timed out twice before approved local execution succeeded.
@@ -135,9 +139,11 @@ Git history shows planning [PR #2](https://github.com/LizaFridman/Finance/pull/2
 
 ## Next action and blockers
 
-Continue the Windows preview from the session handoff. Complete clean-device and production encryption review, coverage and source verification, safe archive eligibility and durable overlap handling before live import.
+Continue M03/M06 from the handoff with explicit source and coverage review. Keep real files read-only until production storage and archive safeguards pass.
 
 ## History
+
+- 2026-12-19. Added local Inbox detection and isolated file results so one rejected export does not block a batch. Added durable evidence links and tested database-full recovery independently of real financial data.
 
 - 2026-12-18. Implementation approved. Explicit Hebrew support requested. Applied APP1 through Finance Reflect. Started the isolated Windows replacement and kept real statement previews read-only during storage validation.
 

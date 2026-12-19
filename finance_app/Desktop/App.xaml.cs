@@ -9,8 +9,24 @@ public partial class App : Application
         if (e.Args.Contains("--self-check"))
         {
             // No visible window or user data during package validation.
-            using var window=new MainWindow(true);
-            Shutdown(window.CheckLayout() ? 0 : 2);
+            var scratch=System.IO.Directory.CreateTempSubdirectory("household-smoke-");
+            bool passed=false;
+            ShutdownMode=ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                using(var first=new MainWindow(true,scratch.FullName))
+                    passed=first.CheckLayout(false);
+                using(var reopened=new MainWindow(true,scratch.FullName))
+                    passed=passed && reopened.CheckLayout(true);
+            }
+            catch { passed=false; }
+            finally
+            {
+                foreach(var name in new[]{"practice.db","practice.key","practice.db-journal"})
+                    System.IO.File.Delete(System.IO.Path.Combine(scratch.FullName,name));
+                scratch.Delete();
+            }
+            Shutdown(passed ? 0 : 2);
             return;
         }
         new MainWindow().Show();

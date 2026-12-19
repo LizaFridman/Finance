@@ -28,7 +28,9 @@ public static class Statements
 
     public static long Money(string raw)
     {
-        string s = Clean(raw).Replace("₪","").Replace('−','-').Trim();
+        string s = Clean(raw).Replace('−','-');
+        if(s.StartsWith('₪')) s=s[1..].TrimStart();
+        else if(s.EndsWith('₪')) s=s[..^1].TrimEnd();
         if (s.StartsWith('(') && s.EndsWith(')')) s = "-" + s[1..^1];
         if (s.EndsWith('-')) s = "-" + s[..^1];
         if (!Regex.IsMatch(s, @"^[+-]?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?$"))
@@ -79,8 +81,8 @@ public static class Statements
         using var zip=new ZipArchive(file,ZipArchiveMode.Read,true);
         if (zip.Entries.Count>400 || zip.Entries.Sum(x=>x.Length)>48000000 ||
             zip.Entries.Any(x=>x.FullName.EndsWith("vbaProject.bin",StringComparison.OrdinalIgnoreCase)
-                || x.FullName.StartsWith("xl/externalLinks/")) ||
-            zip.Entries.Select(x=>x.FullName).Distinct().Count()!=zip.Entries.Count)
+                || x.FullName.StartsWith("xl/externalLinks/",StringComparison.OrdinalIgnoreCase)) ||
+            zip.Entries.Select(x=>x.FullName).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=zip.Entries.Count)
             throw new InvalidDataException("Unsupported workbook.");
         XNamespace ns="http://schemas.openxmlformats.org/spreadsheetml/2006/main";
         string Runs(XElement e)=>string.Concat(e.Descendants(ns+"t").Select(t=>t.Value));
@@ -97,14 +99,19 @@ public static class Statements
             int sheet=int.Parse(Regex.Match(part.Name,@"\d+").Value,Invariant);
             bool header=false, totalSeen=false;
             long sum=0;
+            int previousIndex=0;
             foreach (var row in Xml(zip,part.FullName).Descendants(ns+"row"))
             {
                 int index=(int?)row.Attribute("r") ?? throw new InvalidDataException();
+                if(index<=previousIndex) throw new InvalidDataException("Unexpected row order.");
+                previousIndex=index;
                 if(index<4) continue;
                 var cells=new Dictionary<string,string>();
                 foreach(var c in row.Elements(ns+"c"))
                 {
                     string col=Regex.Match((string?)c.Attribute("r")??"", "^[A-Z]+").Value;
+                    if(col.Length==0 || (string?)c.Attribute("r")!=col+index.ToString(Invariant))
+                        throw new InvalidDataException("Unexpected cell reference.");
                     if (col is not ("A" or "B" or "E" or "F" or "G" or "H" or "I" or "J")) continue;
                     if(c.Element(ns+"f")!=null || (string?)c.Attribute("t")=="e")
                         throw new InvalidDataException("Formula or error requires review.");
@@ -132,7 +139,7 @@ public static class Statements
                         totalSeen=true;
                         continue;
                     }
-                    if (!Regex.IsMatch(At("A"),@"^\d")) continue;
+                    if (!Regex.IsMatch(At("A"),@"^\d") && At("H")=="" && At("G")=="") continue;
                 }
                 if(totalSeen) throw new InvalidDataException("Unexpected data after total.");
                 if(At("B")=="" || At("G") is not ("₪" or "ILS" or "ש\"ח" or "ש״ח"))

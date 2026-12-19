@@ -5,6 +5,31 @@ using Xunit;
 public class RecoveryTests
 {
     [Fact]
+    public void DatabaseFullRollsBackEntireBatchAndReopens()
+    {
+        var dir=Directory.CreateTempSubdirectory("household-quota");
+        string path=Path.Combine(dir.FullName,"quota.db");
+        var key=RandomNumberGenerator.GetBytes(32);
+        using(var store=new Vault(path,key,maximumPages:16))
+        {
+            store.Save("review","confirmed");
+            var full=Assert.Throws<Microsoft.Data.Sqlite.SqliteException>(()=>store.SaveBatch(
+                [new("review","changed"),new("large",new string('x',2_000_000))]));
+            Assert.Equal(13,full.SqliteErrorCode);
+        }
+        using(var reopened=new Vault(path,key,true))
+        {
+            Assert.Equal("confirmed",reopened.Load("review"));
+            Assert.Null(reopened.Load("large"));
+            Assert.Equal(1,reopened.Revision());
+            reopened.Save("resume","ok");
+            Assert.Equal(2,reopened.Revision());
+        }
+        File.Delete(path);
+        dir.Delete();
+    }
+
+    [Fact]
     public void FailedBatchPreservesReviewedHistoryAndBackupUsesSeparateKey()
     {
         var dir=Directory.CreateTempSubdirectory("household-test");

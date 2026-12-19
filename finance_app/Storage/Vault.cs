@@ -3,10 +3,10 @@ using Microsoft.Data.Sqlite;
 
 namespace Household.Storage;
 
-public sealed class Vault : IDisposable
+public sealed partial class Vault : IDisposable
 {
     readonly SqliteConnection db;
-    public Vault(string file, byte[] key, bool existingOnly=false)
+    public Vault(string file, byte[] key, bool existingOnly=false, int? maximumPages=null)
     {
         if (key.Length != 32) throw new ArgumentException("Invalid key size.");
         db = new(new SqliteConnectionStringBuilder
@@ -23,9 +23,16 @@ public sealed class Vault : IDisposable
                 throw new InvalidOperationException("Encrypted storage unavailable.");
             check.CommandText="PRAGMA temp_store=MEMORY; PRAGMA foreign_keys=ON;";
             check.ExecuteNonQuery();
+            if(maximumPages is int limit)
+            {
+                if(limit<1) throw new ArgumentOutOfRangeException(nameof(maximumPages));
+                check.CommandText=$"PRAGMA max_page_count={limit}";
+                if(Convert.ToInt64(check.ExecuteScalar())!=limit)
+                    throw new IOException("Database exceeds the configured size limit.");
+            }
             check.CommandText="PRAGMA user_version";
             var version=Convert.ToInt32(check.ExecuteScalar());
-            if(version>1 || (existingOnly && version!=1))
+            if(version>2 || (existingOnly && version==0))
                 throw new InvalidDataException("Unsupported database revision.");
             if(version==0)
             {
@@ -53,6 +60,7 @@ public sealed class Vault : IDisposable
                 check.ExecuteNonQuery();
                 migration.Commit();
             }
+            if(version<2) CreateImportTables();
         }
         catch { db.Dispose(); throw; }
     }

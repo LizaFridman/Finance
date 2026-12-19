@@ -57,7 +57,7 @@ Checked tasks have evidence in the registry. Dependencies identify the minimum p
 
 **Exit.** Independently hand-calculate a synthetic month. A ₪350 purchase with ₪60 personal yields ₪145 owed. A ₪45 repayment leaves ₪100. A later card debit adds no expense. Reversing partners reverses the direction.
 
-**M01 in progress.** Windows build and hidden layout smoke passed. Clean-device installation, keyboard-only review by a user and production encryption review remain.
+**M01 in progress.** Packaged WPF check now covers mixed-direction search, focusable controls, practice decision and encrypted restart with SDK paths removed. A separate clean PC, human keyboard walkthrough and production encryption review remain.
 
 ## Phase 2 — Import safely and preserve evidence
 
@@ -71,7 +71,7 @@ Checked tasks have evidence in the registry. Dependencies identify the minimum p
 
 **Exit.** Import the same export twice, a renamed copy, a partial overlap and an annual export in both orders. Counts, reviewed decisions and obligations agree. Failed files remain recoverable. Never infer full statement coverage solely from first and last transaction dates.
 
-**M03–M06 in progress.** Read-only Hebrew preview, controls, batch duplicate detection and synthetic storage tests exist. Complete coverage reporting, human verification, recovery and safe persistence before live use.
+**M03–M06 in progress.** Dedicated read-only Inbox, per-file recovery guidance, observed activity ranges, card totals and bank controls verified locally. Synthetic storage tests cover full-database rollback and durable source-scoped overlap choices. Explicit statement period evidence, archive eligibility, human financial verification and integration of safe live writes remain open.
 
 ## Phase 3 — Replace the monthly handover
 
