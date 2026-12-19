@@ -112,15 +112,22 @@ The [implementation roadmap](../../development/IMPLEMENTATION-PLAN.md) covers M0
 
 ## Implementation and evidence
 
+2026-12-18 Windows preview · master b910c7c plus working-tree changes. M00 inventory and M02 domain cases verified. M01 and M03–M06 partial. Changes in finance_app/{Domain,Imports,Storage,Desktop,Tests}, isolated SDK selection and lock files, README and development guides. External inputs stay read-only.
+
+- Verified Microsoft SDK archive against its published SHA-512 and extracted 10.0.405 under ignored artifacts. From finance_app using the [documented environment](../../finance_app/README.md), ran `dotnet restore --locked-mode`, `dotnet build -c Release --no-restore -v:q`, `dotnet test -c Release --no-build -v:q`, `dotnet publish Desktop -c Release --no-restore -o artifacts/Windows -v:q` and `Household.exe --self-check`. Zero build warnings/errors, 19/19 synthetic tests, hidden WPF layout/search check exit 0. Sandbox testhost connection timed out twice before approved local execution succeeded.
+- Synthetic cases cover mirrored obligations, instalments, refunds, rounding, approval revision, cash outlook, Hebrew bidirectional controls, bank balance continuity, two-sheet totals, duplicate preview, failed batch rollback, altered archive rejection and encrypted database restore with a separate key. No legal rates computed. No real files archived.
+- Read-only comparison via PowerShell reader against independent Python openpyxl and HTML extraction matched source row, sheet, dates, signed amounts and descriptions for all eight supplied Excel exports. See [inventory](../../development/source-formats.md). Initial Hebrew currency footer rejection led to explicit sum verification on every sheet.
+- `dotnet list Storage package --vulnerable --include-transitive` reported no known NuGet findings at check time. Package metadata describes unofficial unsupported SQLCipher binaries. No production security sign-off, human statement reconciliation, clean-device test, second computer or phone validation.
+
 2026-12-18 planning verification on master c9f3dd3 plus uncommitted documentation edits. PowerShell checked local Markdown link targets using Test-Path across seven changed documents and asserted the ordered list of 16 unchecked tasks and five phase headings. The saved planning Page contained the same task sequence. git diff --check passed. No application checks were run.
 
 2026-12-18. Planning only on master at c9f3dd3 plus working-tree edits. Revised roadmap, decisions, start guide, README, index and handoff. Reviewed two historical summaries and workbook structures privately. Layout mappings and actual balances remain unverified. Earlier checks apply only to the prior roadmap.
 
-Application implementation not started. Planning documentation delivered on 2026-10-10. A Python standard-library check of eight documentation files passed: local Markdown links, balanced fences, no conflict markers, M00-M11 task identity, acyclic task dependencies, R01-R09 and D01-D11 coverage, both tools' START-HERE routing, and no falsely checked application tasks. `git diff --check` reported no whitespace errors in tracked changes; these new documents remain untracked. Validation applies to the current documentation working tree, not an application revision. No acceptance tests run for the replacement. Earlier read-only inspection identified potential legacy reuse and correctness concerns; no claim is made that the old application works or that a rewrite is already complete.
+Historical planning documentation delivered on 2026-10-10. Its eight-file structural validation applied only to the initial roadmap and did not validate the legacy application.
 
 ## Integration and versions
 
-Implementation commits, PR, target branch, merge, release, target app version: undecided or absent. No new application version has been assigned.
+Windows preview implementation commit 4a2e9a7 on master. Pre-push rerun on the same sources passed locked restore, non-incremental Release build (zero warnings or errors), 19 tests and the self-contained Windows --self-check. No application release or version assigned.
 
 Planning-document integration: branch `codex/finance-roadmap-registry`, requested PR base `master` (2026-10-10). This integrates the roadmap only; application implementation remains planned. Commit and PR evidence will be recorded when available.
 
@@ -128,9 +135,11 @@ Git history shows planning [PR #2](https://github.com/LizaFridman/Finance/pull/2
 
 ## Next action and blockers
 
-Await explicit approval of the revised plan. Then begin M00 with the agreed APP1 exception, technical checks and anonymous issuer layout inventory. Read the current session handoff.
+Continue the Windows preview from the session handoff. Complete clean-device and production encryption review, coverage and source verification, safe archive eligibility and durable overlap handling before live import.
 
 ## History
+
+- 2026-12-18. Implementation approved. Explicit Hebrew support requested. Applied APP1 through Finance Reflect. Started the isolated Windows replacement and kept real statement previews read-only during storage validation.
 
 - 2026-12-18. Consolidated the five phases under this active intent so the two-PC workflow, desktop release criteria and later phone work have one sequence.
 

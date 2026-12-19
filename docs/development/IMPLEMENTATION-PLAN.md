@@ -1,6 +1,6 @@
 # Household Finance implementation plan
 
-Draft for review · 18 December 2026 · FIN-20261010-excel-mvp-b7e2
+Approved for implementation · 18 December 2026 · FIN-20261010-excel-mvp-b7e2
 
 Success means either partner can stop mid-review, return weeks later and see the next action, confirmed balance and its evidence without reconstructing a handover. Deliver a complete Windows month on two independent PCs first. Phones follow after desktop acceptance.
 
@@ -45,17 +45,19 @@ Illustrative only. If an input is missing or private, suppress affected figures.
 
 # Delivery sequence
 
-Each task below is pending. Dependencies identify the minimum prior work. Complete a task only with recorded evidence. Work through the phases in order unless an independent check can safely run earlier.
+Checked tasks have evidence in the registry. Dependencies identify the minimum prior work. Complete a task only with recorded evidence. Work through the phases in order unless an independent check can safely run earlier.
 
 ## Phase 1 — Prove the financial foundation
 
-- [ ] **M00 · Scope and evidence.** Confirm the proposed technical baseline after approval. Apply the agreed APP1 exception through Finance Reflect before handling originals. Inventory each authorised Excel layout by anonymous alias, actual content type, header, language, dates, currency, totals, instalment fields and overlap evidence. Record gaps in docs/development/source-formats.md. Seven ZIP signatures and one HTML-labelled .xls are clues only. Do not assume eight distinct layouts.
+- [x] **M00 · Scope and evidence.** Confirm the proposed technical baseline after approval. Apply the agreed APP1 exception through Finance Reflect before handling originals. Inventory each authorised Excel layout by anonymous alias, actual content type, header, language, dates, currency, totals, instalment fields and overlap evidence. Record gaps in docs/development/source-formats.md. See [source inventory](source-formats.md) for observed layouts and remaining evidence gaps.
 
 - [ ] **M01 · Desktop baseline.** After M00 design choices, create the independent solution, test projects and clean build instructions. Prove a packaged app starts offline without developer tools. Test keyboard navigation, Hebrew within English text and restoration of a synthetic review checkpoint. Check encryption and recovery feasibility before committing to libraries.
 
-- [ ] **M02 · Money rules.** After M01, model signed integer agorot, exact allocations, deterministic rounding and payer direction. Propose assigning any indivisible agora to the payer’s own portion, with the rule visible in the breakdown. Test mirrored partners, refunds, partial payments, settled exclusions and dates straddling the 10th. Check official Israeli sources and effective dates for any legally dependent calculation. Never invent a legal rate or due date.
+- [x] **M02 · Money rules.** After M01, model signed integer agorot, exact allocations, deterministic rounding and payer direction. Propose assigning any indivisible agora to the payer’s own portion, with the rule visible in the breakdown. Test mirrored partners, refunds, partial payments, settled exclusions and dates straddling the 10th. Check official Israeli sources and effective dates for any legally dependent calculation. Never invent a legal rate or due date.
 
 **Exit.** Independently hand-calculate a synthetic month. A ₪350 purchase with ₪60 personal yields ₪145 owed. A ₪45 repayment leaves ₪100. A later card debit adds no expense. Reversing partners reverses the direction.
+
+**M01 in progress.** Windows build and hidden layout smoke passed. Clean-device installation, keyboard-only review by a user and production encryption review remain.
 
 ## Phase 2 — Import safely and preserve evidence
 
@@ -68,6 +70,8 @@ Each task below is pending. Dependencies identify the minimum prior work. Comple
 - [ ] **M06 · Import and overlap.** After M04 and M05, implement Inbox discovery, drag and drop, staged preview and atomic confirmation. Match permitted stable transaction references within a source. Use resemblance only to suggest matches. Link multiple evidence rows to one purchase. Preserve genuine identical purchases. Move Inbox originals only after verified encrypted archival and committed import. Resume safely after an interrupted move.
 
 **Exit.** Import the same export twice, a renamed copy, a partial overlap and an annual export in both orders. Counts, reviewed decisions and obligations agree. Failed files remain recoverable. Never infer full statement coverage solely from first and last transaction dates.
+
+**M03–M06 in progress.** Read-only Hebrew preview, controls, batch duplicate detection and synthetic storage tests exist. Complete coverage reporting, human verification, recovery and safe persistence before live use.
 
 ## Phase 3 — Replace the monthly handover
 
@@ -105,4 +109,4 @@ Proposed commands after M01 from finance_app/ are dotnet restore --locked-mode, 
 
 For each task update its checkbox, decisions, active registry entry and session handoff together. Record revision, command, outcome, limitations and next action. Keep names, amounts from real records, source paths, credentials, databases and private screenshots out of Git and shared Pages. Never use real data for versioned fixtures.
 
-No replacement application has been built or validated. Architecture, example screens, technical mechanisms and test scenarios are proposals for review. Any design that cannot preserve privacy, reconcile safely or restore on another PC must be revised before real use.
+The Windows preview is a partial implementation. See [current handoff](SESSION-HANDOFF.md) for tested scope. Any design that cannot preserve privacy, reconcile safely or restore on another PC must be revised before real use.

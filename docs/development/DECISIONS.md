@@ -22,14 +22,14 @@ The roadmap below is concrete under these proposals, but documenting it is not e
 
 | ID | Proposal | Status | Needed before |
 | --- | --- | --- | --- |
-| D01 | Build independently in `finance_app/`; preserve legacy code and do not migrate its database | Proposed | M01 |
-| D02 | Self-contained .NET/WPF, encrypted SQLite, local deterministic readers, no runtime AI calls | Proposed | M01 |
+| D01 | Build independently in `finance_app/`; preserve legacy code and do not migrate its database | Accepted 2026-12-18 | M01 |
+| D02 | Self-contained .NET/WPF, encrypted SQLite, local deterministic readers, no runtime AI calls | Accepted 2026-12-18 | M01 |
 | D03 | Excel exports cover all required providers. Detect actual formats including HTML-labelled .xls. Validate issuer layouts before claiming support. | Excel-only desktop scope accepted | M03/M04 |
 | D04 | Enter the personal portion, split the remainder equally and allow optional category detail. Confirm classifications individually or in batches. | Accepted 2026-12-18 | M02/M07 |
 | D05 | Recognise the full purchase and agreed partner share at purchase. Track instalments as cash commitments and payments without repeating spending or settlement. | Accepted 2026-12-18 | M02/M04 |
 | D06 | Settle in ILS using confirmed billed charges plus attributable fees counted once. Retain original currency and amount. Keep unconfirmed charges pending. | Accepted 2026-12-18 | M02/M04 |
 | D07 | Import searchable historical records. Use the latest agreed reconciliation for the opening position, carrying only outstanding obligations and credits. Preserve closed settlements. | Accepted 2026-12-18; values private | M07 |
-| D08 | Positive balance means partner owes user; negative means user owes partner; show direction in words | Proposed | M02 |
+| D08 | Positive balance means partner owes user; negative means user owes partner; show direction in words | Accepted 2026-12-18 | M02 |
 | D09 | Deliver the complete Windows monthly workflow first, including dashboards, guided import, review, budgeting, settlement and backup. Add mobile review, capture and sync afterwards. | Delivery order accepted | M09–M11 |
 | D10 | Support both partners’ imports and confirmed summaries. Default to My half, remember the format, preview before saving and reconcile later detail without double counting. | Accepted | M07/M08 |
 | D11 | Keep data local outside Git. Support one iPhone and one Android phone for encrypted offline review and capture of cash expenses, repayments, notes and classifications. Sync automatically on opening at home when the paired desktop is reachable. | Accepted | M12/M13 |
@@ -42,7 +42,7 @@ For an accepted decision, replace its Status with `Accepted YYYY-MM-DD` and reco
 ## Additional confirmed requirements
 
 - **Privacy.** Separate private profiles. Each independently opts in per measure at setup. Share combined income, spending, savings and balances only with both approvals and verified coverage. Explain inference risk. Never substitute estimates or zero.
-- **Collection.** Guided provider downloads, private Inbox and drag and drop. Archive imported Inbox originals locally with encryption. Preserve external originals. The approved APP1 exception covers embedded bank and card identifiers in encrypted originals only. Apply through Finance Reflect before handling real archives. Back up locally with an optional encrypted external copy.
+- **Collection.** Guided provider downloads, private Inbox and drag and drop. Archive imported Inbox originals locally with encryption. Preserve external originals. The approved APP1 exception covers embedded bank and card identifiers in encrypted originals only. APP1 updated via Finance Reflect. Back up locally with an optional encrypted external copy.
 - **Review.** Confirm all suggested classifications individually or in batches. Confirm schedules once and monitor changes. Keep one-time decisions on prior instalments. Corrections can be carried forward, reopened or waived individually. Pending historical corrections stay visible without blocking the current settlement.
 - **Dashboard.** Use the active budget cycle for verified balances after bills and after additional savings and emergency reserves. Separately highlight the rolling 30-day outlook. Preserve FIN1–FIN9 and APP1–APP9 in [project rules](../rules/RULES.md).
 
@@ -86,6 +86,8 @@ Changed: Excel first instead of PDF/XML; account-aware duplicate review instead 
 PDF/OCR/XML adapters; automatic bank connections; AI suggestions; net-worth dashboard; automatic FX; legacy-data migration; cloud deployment. Add a linked later entry when scheduled after this intent closes, or extend this active entry only when the user deliberately changes its scope.
 
 ## Decision history
+
+- 2026-12-18. User approved implementation and specifically required Hebrew processing. Isolated SDK 10.0.405, WPF and SQLite selected. The current SQLCipher build is for synthetic evaluation pending production review.
 
 - 2026-12-18. Added D12–D14 and revised the desktop scope, instalment policy and recovery requirements. WPF replaces Streamlit as the proposal pending review.
 

@@ -1,11 +1,11 @@
-# Finance planning handoff · 2026-12-18
+# Finance implementation handoff · 2026-12-18
 
-[Start here](START-HERE.md) · [FIN-20261010-excel-mvp-b7e2](../change-registry/entries/FIN-20261010-excel-mvp-b7e2.md) · [Decisions](DECISIONS.md) · [Roadmap](IMPLEMENTATION-PLAN.md)
+[Start here](START-HERE.md) · [Active entry](../change-registry/entries/FIN-20261010-excel-mvp-b7e2.md) · [Roadmap](IMPLEMENTATION-PLAN.md) · [Build](../../finance_app/README.md)
 
-**Awaiting plan approval.** M00 is next. No app code, tests, migration, commit or deployment in this planning round. Git master at c9f3dd3 includes earlier planning PR #2 via 689d4e2. Preserve local configuration and untracked skill files.
+Implementation approved. Windows first. Preserve the legacy project, private files and local settings. Windows preview commit 4a2e9a7 on master follows planning commit b910c7c. No release. APP1 includes the permitted encrypted-originals exception.
 
-**Planning changes.** README, START-HERE, decisions, roadmap, registry index and active entry, and this handoff now describe two independent PCs, a complete guided Windows month and later iPhone and Android companions. The old Python/Streamlit roadmap is superseded. The independent .NET/WPF design and encrypted SQLite implementation remain proposals. Preserve the legacy project.
+**M00 and M02.** Layout inventory and core money tests complete. M01 and M03–M06 partial. See [anonymous evidence](source-formats.md). English UI with Hebrew text, local read-only preview, batch checks and durable synthetic rehearsal. No real records persisted. No running services required.
 
-**Evidence.** Read two prior handovers and inspected workbook structure. The later reconciliation overlaps the earlier one. Carry only outstanding obligations and credits. Local sample signature checks found seven ZIP-based .xlsx files and one HTML-labelled .xls. No issuer layouts, private balances, device behaviour or encryption have been verified. Planning checks belong in the registry.
+**Verification.** From finance_app with isolated SDK 10.0.405, locked restore and Release build passed, 19 synthetic tests passed. Self-contained publish and hidden --self-check exited 0. Independent private comparison matched all eight exports. Commands, boundaries and remaining risks in the active entry.
 
-**After explicit approval.** Begin M00. Use Finance Reflect to apply the approved APP1 exception before handling original archives. Inventory authorised exports locally by alias, with no private paths or values in Git. Verify the proposed stack and synthetic examples. Do not reopen agreed choices. Record evidence, remaining blockers and the next eligible task here at each stop.
+**Next.** Close M01 packaging and encryption review and complete reader coverage and safe persistence gates. Specifically test clean-PC launch, keyboard flow, SQLCipher support and licensing, quota failure, verified recovery, unknown layouts and overlap across persisted batches. Do not enable real writes until archive exclusion checks and recovery are safe. Then integrate M07–M11 on both desktops before M12–M13. No live balances, second-device or mobile checks have been performed.

@@ -1,6 +1,6 @@
 # Start here: Finance replacement
 
-This is the shared entry point for Codex and Claude Code. The 2026-12-18 roadmap covers the two-PC Windows release and later phone companions. Check the handoff for approval status. The replacement is unimplemented. Preserve the unverified legacy application and its database.
+This is the shared entry point for Codex and Claude Code. The 2026-12-18 roadmap covers the two-PC Windows release and later phone companions. Check the handoff for approval status. A partial Windows preview exists in finance_app/. Preserve the unverified legacy application and its database.
 
 ## Reading order
 

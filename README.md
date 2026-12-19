@@ -3,10 +3,7 @@
 A personal finance project for reviewing manually uploaded statements and calculating
 shared expenses between two partners.
 
-**Current status:** this repository contains an **unverified legacy application**
-and a **plan for a smaller Excel-first replacement**. The replacement has not been
-implemented. The legacy code has not been removed or validated as part of the
-planning work.
+**Current status.** The independent [Windows preview](finance_app/README.md) supports practice review and read-only Hebrew Excel previews. Live settlement is not ready. The unverified legacy application remains untouched.
 
 ## Start here
 
@@ -33,7 +30,7 @@ The proposed first version focuses on:
 - Handling repeated and overlapping imports without losing legitimate purchases.
 - Saving locally with backup and restore.
 
-The proposed Windows app uses .NET, WPF and encrypted SQLite under
+The Windows preview uses .NET, WPF and encrypted SQLite under
 `finance_app/`. Both partners work offline and sync approved changes locally.
 The desktop release includes private profiles, budgets, dashboards and joint
 settlement approval. Offline iPhone and Android companions follow later.
