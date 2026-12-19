@@ -10,14 +10,14 @@
    <Button DockPanel.Dock="Right" IsCancel="True" Content="_Done" VerticalAlignment="Center"/>
    <StackPanel>
     <TextBlock Text="Statement review" FontSize="26" FontWeight="SemiBold"/>
-    <TextBlock Text="Choices save locally for this Windows user. They do not change a settlement."/>
+    <TextBlock x:Name="ReviewHelp" Text="Choices save locally for this Windows user. Unposted edits stay on this PC."/>
    </StackPanel>
   </DockPanel>
   <Border Grid.Row="1" Padding="15" Background="White" CornerRadius="12" Margin="0,0,0,10" x:Name="FilePanel">
    <StackPanel>
     <ComboBox x:Name="Files" AutomationProperties.Name="Select statement" SelectionChanged="SelectFile" DisplayMemberPath="Label" Padding="6"/>
     <TextBlock x:Name="Observed" Margin="0,6" FontSize="14" TextWrapping="Wrap"/>
-    <WrapPanel VerticalAlignment="Center">
+    <WrapPanel x:Name="SourceEditor" VerticalAlignment="Center">
      <TextBlock Text="Source " VerticalAlignment="Center"/>
      <ComboBox x:Name="Slot" Width="100" Padding="4" AutomationProperties.Name="Statement source" SelectionChanged="EditPeriod"/>
      <TextBlock Text="  From " VerticalAlignment="Center"/>
@@ -28,6 +28,8 @@
      <Button Margin="8,0,0,0" Padding="8,5" Content="Clear dates" Click="ClearDates" Background="#344D5C"/>
     </WrapPanel>
     <TextBlock Text="Reuse the same slot for each account. Use the export’s dates, or leave both blank for unknown coverage." FontSize="13" Margin="0,6,0,0"/>
+    <Button x:Name="Post" HorizontalAlignment="Left" Margin="0,8,0,0" Content="Save to _ledger" Click="SaveToLedger" IsEnabled="False"/>
+    <TextBlock x:Name="PostStatus" TextWrapping="Wrap" FontSize="13"/>
    </StackPanel>
   </Border>
   <TabControl Grid.Row="2" x:Name="Tabs" Padding="12" BorderThickness="0">

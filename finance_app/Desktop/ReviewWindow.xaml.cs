@@ -9,7 +9,7 @@ namespace Household.Desktop;
 
 public partial class ReviewWindow : Window
 {
-    sealed record Statement(string Digest, string Label, PreviewRow[] Rows)
+    sealed record Statement(int Number, string Digest, string Label, PreviewRow[] Rows)
     {
         public IEnumerable<(int Sheet,int Row,string Fingerprint)> Mapping() =>
             Rows.Select(row => (row.Entry.Sheet, row.Entry.Row, row.Fingerprint()));
@@ -32,14 +32,27 @@ public partial class ReviewWindow : Window
     }
 
     readonly ReviewJournal journal;
+    readonly PreviewBatch? preview;
+    readonly string? inboxDirectory;
+    readonly bool readOnly;
     Statement? current;
     bool mapped;
     bool updating;
 
-    public ReviewWindow(ReviewJournal journal, PreviewBatch? batch, int selected)
+    public ReviewWindow(ReviewJournal journal, PreviewBatch? batch, int selected, string? inboxDirectory = null,
+        bool readOnly = false)
     {
         this.journal = journal;
+        preview = batch;
+        this.inboxDirectory = inboxDirectory;
+        this.readOnly = readOnly;
         InitializeComponent();
+        if (readOnly)
+        {
+            ReviewHelp.Text = "Archived original with local review choices. See the ledger for posted decisions.";
+            SourceEditor.IsEnabled = false;
+            Post.Visibility = PostStatus.Visibility = Visibility.Collapsed;
+        }
         From.AddHandler(System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent,
             new TextChangedEventHandler(EditPeriod));
         Until.AddHandler(System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent,
@@ -57,7 +70,7 @@ public partial class ReviewWindow : Window
                 var digest = batch.Preview.Digest(group.Key);
                 var kind = rows[0].Entry.IsBank ? "Bank" : "Card";
                 var name = batch.Results.FirstOrDefault(result => result.Batch == group.Key)?.Name;
-                return new Statement(digest, $"Preview {group.Key} · {kind} · {rows.Length} rows · {name}", rows);
+                return new Statement(group.Key, digest, $"Preview {group.Key} · {kind} · {rows.Length} rows · {name}", rows);
             }) ?? [];
         if (statements.Count == 0)
         {
@@ -188,6 +201,26 @@ public partial class ReviewWindow : Window
             ReadDate(From,out var start) && ReadDate(Until,out var end) && saved.Start == start && saved.End == end;
     }
 
+    bool ReadyToPost() => From.SelectedDate.HasValue && Until.SelectedDate.HasValue
+        && Ready() && current is Statement statement
+        && journal.Find(statement.Digest) is { Start: not null, End: not null } saved
+        && saved.Items.All(item => journal.Choice(item.Key) != ReviewChoice.Pending);
+
+    void SaveToLedger(object sender, RoutedEventArgs e)
+    {
+        if (!ReadyToPost() || current is not Statement statement || preview == null || inboxDirectory == null)
+            return;
+        try
+        {
+            new LedgerWindow(store => LedgerPosting.Save(store, journal, preview, statement.Number, inboxDirectory))
+                { Owner = this }.ShowDialog();
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            Notice.Text = "Could not open the local ledger folder. Check folder access.";
+        }
+    }
+
     void EditPeriod(object sender, RoutedEventArgs e)
     {
         if (!updating && mapped) UpdateSelection();
@@ -240,17 +273,20 @@ public partial class ReviewWindow : Window
         if (Matches == null || Table == null) return;
         var rows = Table.SelectedItems.OfType<Line>().ToArray();
         bool ready = Ready();
-        Actions.IsEnabled = ready && rows.Length > 0;
-        Selection.Text = !mapped ? "Confirm the statement source to review its rows."
+        Post.IsEnabled = ReadyToPost() && inboxDirectory != null;
+        PostStatus.Text = Post.IsEnabled ? "" : "Confirm the statement dates and review every row to save to the ledger.";
+        Actions.IsEnabled = !readOnly && ready && rows.Length > 0;
+        Selection.Text = readOnly ? ""
+            : !mapped ? "Confirm the statement source to review its rows."
             : !ready ? "Source or dates have unsaved edits. Confirm them before reviewing."
             : rows.Any(row => row.Linked) ? $"{rows.Length} selected · Edits also update the decision on linked rows."
             : rows.Length == 0 ? "Select purchases to review."
             : $"{rows.Length} selected";
         Matches.ItemsSource = null;
         MatchPanel.Visibility = Visibility.Collapsed;
-        Unlink.IsEnabled = ready && rows.Length == 1 && journal.CanUnlink(rows[0].Key);
+        Unlink.IsEnabled = !readOnly && ready && rows.Length == 1 && journal.CanUnlink(rows[0].Key);
         Unlink.Visibility = Unlink.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
-        if (!ready || rows.Length != 1 || rows[0].Linked || !rows[0].Possible) return;
+        if (readOnly || !ready || rows.Length != 1 || rows[0].Linked || !rows[0].Possible) return;
         var row = rows[0];
         if (row.Choice != ReviewChoice.Pending)
         {
@@ -360,5 +396,17 @@ public partial class ReviewWindow : Window
         SearchBox.Clear();
         return Table.SelectedItem is Line { Text:"קפה", Choice:ReviewChoice.Pending } &&
             journal.Choice(line.Key) == ReviewChoice.Shared;
+    }
+
+    internal int CheckLedgerReadiness()
+    {
+        if (inboxDirectory == null || !Ready() || ReadyToPost() || Post.IsEnabled) return 4;
+        SearchBox.Clear();
+        if (Table.SelectedItem is not Line { Choice: ReviewChoice.Pending }) return 5;
+        var personal = Actions.Children.OfType<Button>().First(button => Equals(button.Tag,"Personal"));
+        personal.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (!ReadyToPost() || !Post.IsEnabled) return 6;
+        Until.SelectedDate = null;
+        return ReadyToPost() ? 7 : Post.IsEnabled ? 8 : 0;
     }
 }

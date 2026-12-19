@@ -19,13 +19,14 @@
     <Border Grid.Row="1" Background="#143D39" CornerRadius="14" Padding="22,17" Margin="0,0,0,18">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button Click="OpenLedger" Content="_Ledger" VerticalAlignment="Center"/>
           <Button Click="Review" Content="_Review" ToolTip="Resume review and check statement coverage" VerticalAlignment="Center"/>
           <Button x:Name="InboxButton" Click="OpenInbox" Content="_Inbox" ToolTip="Open your private Finance Inbox in Explorer" VerticalAlignment="Center"/>
           <Button x:Name="Open" Click="Pick" Content="_Open Excel" Background="#C7F3DF" Foreground="#143D39" VerticalAlignment="Center"/>
         </StackPanel>
         <StackPanel>
           <TextBlock x:Name="Headline" Foreground="White" FontSize="20" TextWrapping="Wrap" FontWeight="SemiBold"/>
-          <TextBlock Text="Save exports in the Inbox or drop Excel files here. Originals stay in place." TextWrapping="Wrap" Margin="0,5,10,0" Foreground="#E1EEEB"/>
+          <TextBlock Text="Save exports in the Inbox or drop Excel files here. Preview leaves originals in place." TextWrapping="Wrap" Margin="0,5,10,0" Foreground="#E1EEEB"/>
         </StackPanel>
       </DockPanel>
     </Border>

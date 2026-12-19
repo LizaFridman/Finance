@@ -59,6 +59,16 @@ public sealed record FileResult(string Name, int Batch, string Detail, bool Retr
 
 public sealed class PreviewBatch
 {
+    readonly Dictionary<int,string> paths=[];
+    public string? SourcePath(int batch)=>paths.GetValueOrDefault(batch);
+    public static PreviewBatch FromArchive(byte[] content)
+    {
+        var batch=new PreviewBatch();
+        using var input=new MemoryStream(content,false);
+        batch.Preview.Add(input);
+        batch.Results.Add(new("Archived statement",1,"Verified archive"));
+        return batch;
+    }
     public Preview Preview { get; } = new();
     public List<FileResult> Results { get; } = [];
     public bool NeedsRetry=>Results.Any(x=>x.Retry);
@@ -88,6 +98,7 @@ public sealed class PreviewBatch
                 Results.Add(new(name,0,"Identical file already in this preview."));
                 return;
             }
+            paths.Add(Preview.Files,Path.GetFullPath(path));
             var rows=Preview.Rows.Skip(first).ToArray();
             var dates=rows.Select(x=>x.Entry.Date);
             var check=rows[0].Entry.IsBank

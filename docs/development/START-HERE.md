@@ -52,3 +52,5 @@ Claude Code explicit invocation:
 For planning only:
 
 > Read docs/development/START-HERE.md and resolve the remaining decisions for task M00. Do not implement the app yet.
+
+After each implementation step, update [SESSION-HANDOFF.md](SESSION-HANDOFF.md) with what changed, verification results, remaining risks and the next concrete step. Keep it usable as the only starting link in a new chat.

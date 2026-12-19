@@ -13,6 +13,7 @@ public partial class App : Application
             // No visible window or user data during package validation.
             var scratch=System.IO.Directory.CreateTempSubdirectory("household-smoke-");
             bool passed=false;
+            int ledgerStatus=3;
             ShutdownMode=ShutdownMode.OnExplicitShutdown;
             try
             {
@@ -31,8 +32,9 @@ public partial class App : Application
                     """);
                 foreach(bool resume in new[]{false,true})
                 {
-                    var window=new ReviewWindow(new ReviewJournal(scratch.FullName),PreviewBatch.Read([file]),1);
+                    var window=new ReviewWindow(new ReviewJournal(scratch.FullName),PreviewBatch.Read([file]),1,scratch.FullName);
                     passed=passed && window.CheckReview(resume);
+                    if (resume) ledgerStatus=window.CheckLedgerReadiness();
                     window.Close();
                 }
             }
@@ -44,7 +46,7 @@ public partial class App : Application
                     System.IO.File.Delete(System.IO.Path.Combine(scratch.FullName,name));
                 scratch.Delete();
             }
-            Shutdown(passed ? 0 : 2);
+            Shutdown(!passed ? 2 : ledgerStatus);
             return;
         }
         new MainWindow().Show();

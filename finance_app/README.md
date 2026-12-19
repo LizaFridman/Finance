@@ -4,7 +4,7 @@ Launch **artifacts/Windows/Household.exe** on Windows x64 after publishing. Keep
 
 **Practice.** Review fictional mixed Hebrew/English purchases. Use Alt+S for shared, Alt+P for personal, Alt+C to clear. A private practice checkpoint persists under the current Windows profile in LocalAppData/HouseholdFinance/Practice. Windows user protection wraps its synthetic database key. Anyone using the same Windows login can reopen practice.
 
-**Preview.** Alt+O or drop supported files to inspect a batch. Search Hebrew or English. Matching file contents are skipped within a batch. Original files are never edited or archived. Return to practice with Alt+T.
+**Preview.** Alt+O or drop supported files to inspect a batch. Search Hebrew or English. Matching file contents are skipped within a batch. Preview leaves originals unchanged. Return to practice with Alt+T.
 
 ## Save a review
 
@@ -16,9 +16,22 @@ Launch **artifacts/Windows/Household.exe** on Windows x64 after publishing. Keep
 
 **Local protection.** Windows user protection encrypts the review checkpoint and previous save in %LOCALAPPDATA%/HouseholdFinance/Review. It contains anonymous source slots, confirmed dates, file and row fingerprints, locations, links and decision history. Filenames, descriptions and amounts stay out of the checkpoint. Anyone using the same Windows login can access it. Keep your Windows profile private. The previous save can be recovered if the current file is damaged, losing the latest change. This is not a portable backup or a live household ledger.
 
+## Save to the ledger
+
+1. Confirm the source, both dates and every decision. Choose **Save to ledger**. Create or unlock your local ledger with a unique passphrase of at least 12 characters. Keep it separately. There is no password reset.
+2. Check the whole original for government IDs and access keys before confirming. Automated checks catch recognized labels and formats and can miss unlabeled content. Skip a file if uncertain. Bank and card identifiers are allowed only inside the encrypted original.
+3. Confirm **Save reviewed statement**. The app checks the file again, verifies its encrypted archive, commits the statement and creates a verified encrypted snapshot. Only then can it remove the matching top-level Inbox copy. Files elsewhere stay in place. If backup fails, the ledger may already be saved. Resolve the issue and repeat the save to retry safely.
+4. Open **Ledger** to see posted decisions. **Open archived review** from the main ledger screen loads the original into memory. Save again to post changed classifications or periods. Posted movement identities and sources are fixed. Avoid changing posted links or source assignments. Coverage includes local reviews, even when unposted.
+
+## Recover on a fresh Windows profile
+
+Automatic snapshots accumulate under %LOCALAPPDATA%/HouseholdFinance/LedgerBackups. Each contains the complete ledger and archives. Monitor disk space. Use **Create encrypted backup** to keep a separate copy on a private external drive. Local copies alone cannot protect against drive loss.
+
+On a fresh profile, open **Ledger** before starting any reviews, enter the backup password and select the restore action. Choose a single ledger-backup folder. Restore requires an empty Ledger destination and checks database and archive integrity before activation. Unlock to rebuild a missing Review checkpoint. Existing review data stays in place. Unposted work remains tied to the original Windows profile. Keep damaged data separate for investigation.
+
 ## Collect statements
 
-**Inbox.** Alt+I opens %LOCALAPPDATA%/HouseholdFinance/Inbox. Save original exports there. The app checks the top level on launch and every three seconds while open. It waits for two stable scans, skips temporary files and links, and retries busy downloads. Alt+D shows the latest available batch. A new download updates the notice without replacing the current review. Ordinary source files in the Inbox remain unencrypted until you remove them. Use a private Windows login.
+**Inbox.** Alt+I opens %LOCALAPPDATA%/HouseholdFinance/Inbox. Save original exports there. The app checks the top level on launch and every three seconds while open. It waits for two stable scans, skips temporary files and links, and retries busy downloads. Alt+D shows the latest available batch. A new download updates the notice without replacing the current review. Ordinary source files in the Inbox remain unencrypted until verified ledger posting or manual removal. Use a private Windows login.
 
 **File checks.** Select a file in the results list to see its status and filter rows. Activity dates describe observed rows only. They do not prove that an entire budget period is covered. If a file fails, other files remain reviewable. The preview never moves, deletes or archives originals.
 
@@ -46,4 +59,4 @@ Tests use fabricated rows. The hidden check creates a WPF layout and searches He
 
 ## Limits
 
-This is a preview. Only the current Hebrew card and UTF-8 HTML bank formats have been compared to available exports. Statement files stay in memory during preview. The app has no production profile, automatic archive, live budget, handover migration, network sync or phone client yet. Do not use it to agree real payments. The bundled unofficial SQLCipher native build is under evaluation. Review its upstream support, licence notices and patch policy before any production deployment.
+This is a preview. Only the current Hebrew card and UTF-8 HTML bank formats have been compared to available exports. Statement files stay in memory during preview. The ledger is a local preview. Settlement, budgeting, historical migration, network sync and mobile are pending. Do not use it to agree real payments. The bundled unofficial SQLCipher native build is under evaluation. Review its upstream support, licence notices and patch policy before any production deployment.

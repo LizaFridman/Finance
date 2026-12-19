@@ -112,6 +112,8 @@ The [implementation roadmap](../../development/IMPLEMENTATION-PLAN.md) covers M0
 
 ## Implementation and evidence
 
+2026-12-19 · M05/M06 and partial M10C on master after 2d9557b. Sol implemented ledger, retention checks, recovery and WPF workflows. Integrated reviewed posting, verified archive and automatic local backup before Inbox cleanup. Synthetic Hebrew tests cover changed inputs, duplicate retry, backup failure, tampering, restore and reclassification. Locked restore, non-incremental Release build (zero warnings/errors), 53 passing tests, self-contained win-x64 publish and restricted-PATH --self-check exit 0. Eight private exports passed read-only preview and screening. No originals posted or committed. SQLCipher upstream notice packaged. See SESSION-HANDOFF.md for limits and next checks.
+
 2026-12-19 · master db15983 plus review work in finance_app/{Desktop,Domain,Imports,Storage,Tests}. ReviewWindow connects source selection, explicit dates, batch decisions, overlap linking and gap lookup. ReviewJournal protects metadata with Windows user credentials independently of live ledger storage. Originals and transaction text remain outside the checkpoint.
 
 Using the isolated SDK from finance_app, dotnet restore --locked-mode, dotnet build -c Release --no-restore --no-incremental -v:q, dotnet test -c Release --no-build -v:q and dotnet publish Desktop -c Release --no-restore -o artifacts/Windows -v:q passed. Zero build warnings/errors, 35 tests passed. Packaged Household.exe --self-check with restricted PATH exited 0. Synthetic checks include review restart at next pending row, Hebrew search, coverage gaps, links, stale writers and damaged-checkpoint recovery. PowerShell PreviewBatch.Read accepted 8/8 local Excel samples with matching controls without saving actual reviews. Clean-device validation, portable recovery and live ledger integration are still open.
@@ -143,9 +145,11 @@ Git history shows planning [PR #2](https://github.com/LizaFridman/Finance/pull/2
 
 ## Next action and blockers
 
-Continue M05/M06 from the handoff with production storage and archive safeguards before transferring saved review decisions into the ledger.
+Finish M05/M06 posted identity safeguards, interrupted-save and independent Windows recovery checks from the handoff. Keep production deployment on hold.
 
 ## History
+
+- 2026-12-19 · Integrated reviewed ledger posting, encrypted archives and portable backups. Added per-step handoff checkpoints at user request.
 
 - 2026-12-19. Integrated persistent statement review and per-source period tracking. Retain private local progress without inferring completeness from transaction dates or merging similar purchases automatically.
 

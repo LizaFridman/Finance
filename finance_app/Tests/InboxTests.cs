@@ -5,7 +5,7 @@ public sealed class InboxTests : IDisposable
 {
     readonly DirectoryInfo dir=Directory.CreateTempSubdirectory("household-inbox-");
     readonly List<string> created=[];
-    const string Valid="""
+    internal const string Valid="""
         <table><tr><th>תאריך</th><th>תאריך ערך</th><th>תיאור</th><th>אסמכתא</th>
         <th>בחובה</th><th>בזכות</th><th>היתרה בש"ח</th><th></th><th></th></tr>
         <tr><td>01/11/2026</td><td>02/11/2026</td><td>מכולת</td><td></td>

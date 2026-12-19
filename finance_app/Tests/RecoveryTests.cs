@@ -10,7 +10,7 @@ public class RecoveryTests
         var dir=Directory.CreateTempSubdirectory("household-quota");
         string path=Path.Combine(dir.FullName,"quota.db");
         var key=RandomNumberGenerator.GetBytes(32);
-        using(var store=new Vault(path,key,maximumPages:16))
+        using(var store=new Vault(path,key,maximumPages:40))
         {
             store.Save("review","confirmed");
             var full=Assert.Throws<Microsoft.Data.Sqlite.SqliteException>(()=>store.SaveBatch(

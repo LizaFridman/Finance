@@ -1,0 +1,51 @@
+<Window x:Class="Household.Desktop.LedgerWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Household Finance · Ledger" Width="900" Height="625" MinWidth="760" MinHeight="500"
+ WindowStartupLocation="CenterOwner" Language="en-GB" FontFamily="Segoe UI" FontSize="15" Background="#F4F6F5" Foreground="#193936">
+ <Grid Margin="24">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <DockPanel Margin="0,0,0,12">
+   <Button DockPanel.Dock="Right" Content="_Done" IsCancel="True" VerticalAlignment="Center"/>
+   <TextBlock Text="Permanent ledger" FontSize="26" FontWeight="SemiBold"/>
+  </DockPanel>
+  <StackPanel Grid.Row="1" x:Name="Controls" Margin="0,0,0,10">
+   <StackPanel x:Name="Credentials">
+    <TextBlock x:Name="Prompt" TextWrapping="Wrap" Margin="0,0,0,8"/>
+    <WrapPanel VerticalAlignment="Center">
+     <StackPanel Margin="0,0,8,0">
+      <Label Content="_Password" Target="{Binding ElementName=Password}"/>
+      <PasswordBox x:Name="Password" Width="180" Padding="5" AutomationProperties.Name="Ledger password"/>
+     </StackPanel>
+     <StackPanel x:Name="ConfirmFields" Margin="0,0,8,0">
+      <Label Content="C_onfirm password" Target="{Binding ElementName=Confirmation}"/>
+      <PasswordBox x:Name="Confirmation" Width="180" Padding="5" AutomationProperties.Name="Confirm ledger password"/>
+     </StackPanel>
+     <Button x:Name="Access" Click="AccessLedger" VerticalAlignment="Bottom"/>
+     <Button x:Name="Restore" Content="_Restore backup" Click="RestoreLedger" VerticalAlignment="Bottom"/>
+    </WrapPanel>
+   </StackPanel>
+   <WrapPanel x:Name="LedgerActions" Visibility="Collapsed">
+    <Button Content="Create encrypted _backup" Click="BackupLedger"/>
+    <Button x:Name="Post" Content="_Save reviewed statement" Click="PostStatement" Visibility="Collapsed"/>
+    <ComboBox x:Name="Statements" Width="160" Margin="8,0" VerticalAlignment="Center"
+      AutomationProperties.Name="Saved statement" DisplayMemberPath="Label"/>
+    <Button Content="Open _archived review" Click="OpenArchivedReview"/>
+   </WrapPanel>
+  </StackPanel>
+  <DataGrid Grid.Row="2" x:Name="Rows" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False"
+    ClipboardCopyMode="None" HeadersVisibility="Column" RowHeight="37" Background="White"
+    BorderThickness="0" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E4ECE9">
+   <DataGrid.Columns>
+    <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="*"/>
+    <DataGridTextColumn Header="Activity date" Binding="{Binding Activity}" Width="130"/>
+    <DataGridTextColumn Header="Debit / value" Binding="{Binding Debit}" Width="130"/>
+    <DataGridTextColumn Header="Amount (₪)" Binding="{Binding Amount}" Width="125"/>
+    <DataGridTextColumn Header="Decision" Binding="{Binding Choice}" Width="115"/>
+    <DataGridTextColumn Header="Evidence rows" Binding="{Binding EvidenceCount}" Width="120"/>
+   </DataGrid.Columns>
+  </DataGrid>
+  <TextBlock Grid.Row="3" x:Name="Notice" Margin="0,12,0,0" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
+ </Grid>
+</Window>

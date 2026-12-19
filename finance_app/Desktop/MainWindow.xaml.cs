@@ -206,11 +206,30 @@ public partial class MainWindow : Window, IDisposable
                 ReviewJournal.RecoverPrevious(folder);
                 journal=new ReviewJournal(folder);
             }
-            new ReviewWindow(journal,displayed??downloads,selected){Owner=this}.ShowDialog();
+            new ReviewWindow(journal,displayed??downloads,selected,inbox.Folder){Owner=this}.ShowDialog();
         }
         catch(Exception ex) when(ex is not OutOfMemoryException)
         {
             Status.Text="Could not open saved review. Existing files were left in place. Check this Windows login and folder permissions.";
+        }
+    }
+    void OpenLedger(object sender,RoutedEventArgs e)
+    {
+        if (busy) return;
+        try
+        {
+            var ledger=new LedgerWindow {Owner=this};
+            ledger.ShowDialog();
+            if (ledger.Reopened is PreviewBatch archived)
+            {
+                var folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "HouseholdFinance","Review");
+                new ReviewWindow(new ReviewJournal(folder),archived,1,inbox.Folder){Owner=this}.ShowDialog();
+            }
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            Status.Text = "Could not open the local ledger folder. Check folder access.";
         }
     }
     async Task PreviewFiles(string[] paths)

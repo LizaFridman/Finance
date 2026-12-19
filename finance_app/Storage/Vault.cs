@@ -32,7 +32,7 @@ public sealed partial class Vault : IDisposable
             }
             check.CommandText="PRAGMA user_version";
             var version=Convert.ToInt32(check.ExecuteScalar());
-            if(version>2 || (existingOnly && version==0))
+            if(version>3 || (existingOnly && version==0))
                 throw new InvalidDataException("Unsupported database revision.");
             if(version==0)
             {
@@ -61,6 +61,7 @@ public sealed partial class Vault : IDisposable
                 migration.Commit();
             }
             if(version<2) CreateImportTables();
+            if(version<3) CreateLedgerTables();
         }
         catch { db.Dispose(); throw; }
     }
@@ -130,9 +131,8 @@ public sealed partial class Vault : IDisposable
             using(var copy=new Vault(temp,recoveryKey)) db.BackupDatabase(copy.db);
             using(var reopened=new Vault(temp,recoveryKey,true))
             {
-                using var verify=reopened.db.CreateCommand();
-                verify.CommandText="PRAGMA integrity_check";
-                if(!Equals(verify.ExecuteScalar(),"ok") || reopened.Revision()!=Revision())
+                reopened.CheckIntegrity();
+                if(reopened.Revision()!=Revision())
                     throw new InvalidDataException("Backup verification failed.");
             }
             File.Move(temp,destination,false);

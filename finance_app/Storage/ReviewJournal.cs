@@ -79,11 +79,38 @@ public sealed class ReviewJournal
         }
     }
 
+    internal Guid Checkpoint=>state.Checkpoint;
+    public void EnsureCurrent() { using var guard=LockCurrent(); }
+    internal IDisposable LockCurrent()
+    {
+        var guard=new FileStream(path+".lock",FileMode.OpenOrCreate,FileAccess.Write,FileShare.None);
+        try
+        {
+            if(Read().Checkpoint!=state.Checkpoint) throw new IOException("Reopen to load newer decisions.");
+            return guard;
+        }
+        catch { guard.Dispose(); throw; }
+    }
+
     void Commit(State next)
     {
-        using var guard=new FileStream(path+".lock",FileMode.OpenOrCreate,FileAccess.Write,FileShare.None);
-        if(Read().Checkpoint!=state.Checkpoint) throw new IOException("Reopen to load newer decisions.");
+        using var guard=LockCurrent();
         next=next with {Revision=checked(state.Revision+1),Checkpoint=Guid.NewGuid()};
+        Write(next);
+    }
+
+    internal static ReviewJournal RestorePosted(string directory,long revision,
+        List<ReviewedFile> files,List<Decision> choices)
+    {
+        var journal=new ReviewJournal(directory);
+        using var guard=journal.LockCurrent();
+        if(journal.Checkpoint==Guid.Empty)
+            journal.Write(new(1,checked(revision+1),files,choices,Guid.NewGuid(),[]));
+        return journal;
+    }
+
+    void Write(State next)
+    {
         byte[] data=JsonSerializer.SerializeToUtf8Bytes(next);
         string temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
         try

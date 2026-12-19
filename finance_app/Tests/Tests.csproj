@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><IsTestProject>true</IsTestProject></PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Desktop/LedgerPosting.cs" Link="LedgerPosting.cs" />
     <ProjectReference Include="../Domain/Domain.csproj" />
     <ProjectReference Include="../Storage/Storage.csproj" />
     <ProjectReference Include="../Imports/Imports.csproj" />
