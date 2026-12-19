@@ -19,6 +19,7 @@
     <Border Grid.Row="1" Background="#143D39" CornerRadius="14" Padding="22,17" Margin="0,0,0,18">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button Click="Review" Content="_Review" ToolTip="Resume review and check statement coverage" VerticalAlignment="Center"/>
           <Button x:Name="InboxButton" Click="OpenInbox" Content="_Inbox" ToolTip="Open your private Finance Inbox in Explorer" VerticalAlignment="Center"/>
           <Button x:Name="Open" Click="Pick" Content="_Open Excel" Background="#C7F3DF" Foreground="#143D39" VerticalAlignment="Center"/>
         </StackPanel>
@@ -75,7 +76,7 @@
         <Button x:Name="Share" Click="Shared" Content="_Shared · 50/50"/>
         <Button x:Name="Private" Click="Personal" Content="_Personal" Background="#344D5C"/>
         <Button x:Name="Reset" Click="Undo" Content="_Clear decision" Background="#DCE6E4" Foreground="#193936"/>
-        <Button x:Name="Practice" Click="Back" Content="_Return to practice" Visibility="Collapsed"/>
+        <Button x:Name="Practice" Click="Back" Content="Return to prac_tice" Visibility="Collapsed"/>
       </WrapPanel>
     </StackPanel>
   </Grid>

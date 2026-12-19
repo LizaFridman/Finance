@@ -71,7 +71,7 @@ Checked tasks have evidence in the registry. Dependencies identify the minimum p
 
 **Exit.** Import the same export twice, a renamed copy, a partial overlap and an annual export in both orders. Counts, reviewed decisions and obligations agree. Failed files remain recoverable. Never infer full statement coverage solely from first and last transaction dates.
 
-**M03–M06 in progress.** Dedicated read-only Inbox, per-file recovery guidance, observed activity ranges, card totals and bank controls verified locally. Synthetic storage tests cover full-database rollback and durable source-scoped overlap choices. Explicit statement period evidence, archive eligibility, human financial verification and integration of safe live writes remain open.
+**M03–M06 in progress.** The desktop now accepts explicit statement periods, shows gaps by source and saves review decisions and overlap links separately from real ledger writes. Tests cover database rollback, protected checkpoint recovery, restart and stale edits. Archive eligibility, human financial verification, portable recovery and integration with the ledger remain open.
 
 ## Phase 3 — Replace the monthly handover
 

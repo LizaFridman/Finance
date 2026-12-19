@@ -26,6 +26,7 @@ public partial class MainWindow : Window, IDisposable
         Environment.SpecialFolder.LocalApplicationData),"HouseholdFinance","Inbox"));
     readonly DispatcherTimer monitor=new() { Interval=TimeSpan.FromSeconds(3) };
     PreviewBatch? downloads;
+    PreviewBatch? displayed;
     bool scanning;
     readonly Entry[] sample = [
         new(1,1,new(2026,1,8),new(2026,1,15),"מכולת השכונה", -35000,"ILS",""),
@@ -60,6 +61,7 @@ public partial class MainWindow : Window, IDisposable
     }
     void LoadPractice()
     {
+        displayed=null;
         preview=false;
         Report.Visibility=Visibility.Collapsed;
         Sources.ItemsSource=null;
@@ -96,7 +98,7 @@ public partial class MainWindow : Window, IDisposable
         if(Rows.SelectedItem is not Line line) { Status.Text="No matching rows."; return; }
         if(preview)
         {
-            Status.Text=$"File {line.Batch} · {line.Source}. View only. Possible matches need review. No data saved.";
+            Status.Text=$"File {line.Batch} · {line.Source}. Choose Review to save decisions and check coverage.";
             return;
         }
         long total=lines.Where(x=>x.Decision=="Shared").Sum(x=>Ledger.ReportedShare(-x.Source.SignedAgorot,false));
@@ -173,6 +175,7 @@ public partial class MainWindow : Window, IDisposable
     }
     void Display(PreviewBatch batch)
     {
+        displayed=batch;
         lines=batch.Preview.Rows.Select(x=>new Line(x.Entry,x.PossibleOverlap?"Check match":"Preview",x.Batch)).ToList();
         summary=Summary(batch);
         preview=true;
@@ -182,6 +185,33 @@ public partial class MainWindow : Window, IDisposable
             .Concat(batch.Results).ToArray();
         Sources.SelectedIndex=lines.Count==0?1:0;
         Refresh();
+    }
+    void Review(object sender,RoutedEventArgs e)
+    {
+        if(busy) return;
+        try
+        {
+            var folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "HouseholdFinance","Review");
+            var selected=(Sources.SelectedItem as FileResult)?.Batch??0;
+            ReviewJournal journal;
+            try { journal=new ReviewJournal(folder); }
+            catch(Exception error) when((error is System.Security.Cryptography.CryptographicException or InvalidDataException)
+                && File.Exists(Path.Combine(folder,"review.v1.previous")))
+            {
+                if(MessageBox.Show(this,"The current checkpoint cannot be read. Recover the previous save? " +
+                    "Your last change may be missing. The damaged copy will be retained.",
+                    "Recover saved review",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)
+                    !=MessageBoxResult.Yes) return;
+                ReviewJournal.RecoverPrevious(folder);
+                journal=new ReviewJournal(folder);
+            }
+            new ReviewWindow(journal,displayed??downloads,selected){Owner=this}.ShowDialog();
+        }
+        catch(Exception ex) when(ex is not OutOfMemoryException)
+        {
+            Status.Text="Could not open saved review. Existing files were left in place. Check this Windows login and folder permissions.";
+        }
     }
     async Task PreviewFiles(string[] paths)
     {

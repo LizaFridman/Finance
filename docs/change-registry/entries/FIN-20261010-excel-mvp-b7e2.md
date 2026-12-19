@@ -112,6 +112,10 @@ The [implementation roadmap](../../development/IMPLEMENTATION-PLAN.md) covers M0
 
 ## Implementation and evidence
 
+2026-12-19 · master db15983 plus review work in finance_app/{Desktop,Domain,Imports,Storage,Tests}. ReviewWindow connects source selection, explicit dates, batch decisions, overlap linking and gap lookup. ReviewJournal protects metadata with Windows user credentials independently of live ledger storage. Originals and transaction text remain outside the checkpoint.
+
+Using the isolated SDK from finance_app, dotnet restore --locked-mode, dotnet build -c Release --no-restore --no-incremental -v:q, dotnet test -c Release --no-build -v:q and dotnet publish Desktop -c Release --no-restore -o artifacts/Windows -v:q passed. Zero build warnings/errors, 35 tests passed. Packaged Household.exe --self-check with restricted PATH exited 0. Synthetic checks include review restart at next pending row, Hebrew search, coverage gaps, links, stale writers and damaged-checkpoint recovery. PowerShell PreviewBatch.Read accepted 8/8 local Excel samples with matching controls without saving actual reviews. Clean-device validation, portable recovery and live ledger integration are still open.
+
 2026-12-19 · master 1a1f51b plus Inbox and storage changes in finance_app/{Desktop,Imports,Storage,Tests}. From finance_app using the isolated SDK, ran dotnet restore --locked-mode, dotnet build -c Release --no-restore --no-incremental -v:q, dotnet test -c Release --no-build -v:q, dotnet publish Desktop -c Release --no-restore -o artifacts/Windows -v:q. Zero warnings and errors, 28/28 passed. Hidden Household.exe --self-check exited 0 with SDK paths removed. Verified Hebrew search, control focusability and restart on synthetic data. PowerShell PreviewBatch.Read over authorised Excel samples reported 8/8 accepted with matching controls after build. Earlier probe during rebuild lacked the output DLL and was rerun after completion.
 
 Tests cover partial batch failure, file locks, scope of Inbox scans, malformed references, cached formulas, quota rollback and repeated overlapping confirmations after restart. No raw financial data persisted. [Native SQLCipher package](https://www.nuget.org/packages/SQLitePCLRaw.lib.e_sqlcipher/2.1.11) notes unsupported binaries. Review [upstream licence obligations](https://www.zetetic.net/sqlcipher/license/) separately before production distribution. No sign-off implied by synthetic tests.
@@ -139,9 +143,11 @@ Git history shows planning [PR #2](https://github.com/LizaFridman/Finance/pull/2
 
 ## Next action and blockers
 
-Continue M03/M06 from the handoff with explicit source and coverage review. Keep real files read-only until production storage and archive safeguards pass.
+Continue M05/M06 from the handoff with production storage and archive safeguards before transferring saved review decisions into the ledger.
 
 ## History
+
+- 2026-12-19. Integrated persistent statement review and per-source period tracking. Retain private local progress without inferring completeness from transaction dates or merging similar purchases automatically.
 
 - 2026-12-19. Added local Inbox detection and isolated file results so one rejected export does not block a batch. Added durable evidence links and tested database-full recovery independently of real financial data.
 

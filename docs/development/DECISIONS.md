@@ -87,6 +87,8 @@ PDF/OCR/XML adapters; automatic bank connections; AI suggestions; net-worth dash
 
 ## Decision history
 
+- 2026-12-19. The desktop review milestone uses a separate Windows-user-protected checkpoint with anonymous source slots and content fingerprints. This engineering choice preserves review progress and date coverage without copying statement rows into the live database. Use exact file identity to resume, require confirmation for cross-file links, and count confirmed inclusive ranges only. The checkpoint is local to one Windows user and does not replace the planned encrypted backups.
+
 - 2026-12-18. User approved implementation and specifically required Hebrew processing. Isolated SDK 10.0.405, WPF and SQLite selected. The current SQLCipher build is for synthetic evaluation pending production review.
 
 - 2026-12-18. Added D12–D14 and revised the desktop scope, instalment policy and recovery requirements. WPF replaces Streamlit as the proposal pending review.
