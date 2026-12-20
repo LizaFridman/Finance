@@ -1,8 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <None Include="../artifacts/native/sqlcipher.dll" Link="sqlcipher.dll" CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
     <ProjectReference Include="../Domain/Domain.csproj" />
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.14" />
-    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlcipher" Version="2.1.11" />
+    <PackageReference Include="SQLitePCLRaw.provider.sqlcipher" Version="3.0.5" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.1" />
   </ItemGroup>
+  <Target Name="RequireSqlCipher" BeforeTargets="PrepareForBuild" Condition="!Exists('$(MSBuildProjectDirectory)/../artifacts/native/sqlcipher.dll')">
+    <Error Text="Build the pinned win-x64 SQLCipher library first. Run pwsh -File ./Build-SqlCipher.ps1 from finance_app." />
+  </Target>
 </Project>

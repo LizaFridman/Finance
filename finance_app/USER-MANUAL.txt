@@ -1,8 +1,8 @@
 HOUSEHOLD FINANCE  |  WINDOWS PREVIEW
 User manual  •  20 December 2026  •  Windows x64
 
-Use this build with fictional data only. Its database component is no longer
-maintained by the package publisher. Do not use it to agree payments or store
+Use fictional data only. This edition uses SQLCipher Community 4.22.0 with
+OpenSSL 3.5.10. Both are included for free. Do not agree payments or store
 personal statements. Keep this manual with the copy of the app it came with.
 
 1. GET STARTED
@@ -11,6 +11,13 @@ Extract the complete package before opening it. Keep all files together.
 For the two-PC test, run Start rehearsal.cmd. Check that each window title
 begins with REHEARSAL. Stop if it does not. Follow READ-ME.txt in the kit
 and record results in RESULTS.txt. Use only PC-A-only.xls on the first PC.
+
+If you already started the two-PC rehearsal, finish with the same Kit-ID on
+both PCs. Changing versions mid-test would make the results hard to interpret.
+The new build recovered a fictional backup from version 4.5.2 of SQLCipher
+in a local test. Recovery on a separate PC still needs checking.
+For a later test, use fresh Windows test logins and extract a complete new kit
+on each PC. Never copy individual program files over an older installation.
 
 Opening Household.exe directly starts the ordinary profile. The app opens
 in Practice with fictional purchases. Choose a row and press Alt+S for
@@ -92,9 +99,19 @@ that login. They are outside ledger backups.
   completed historical migration or household dashboards.
 • No device sync, mobile app, automatic backup pruning or password recovery.
 • Physical two-PC recovery and manual keyboard acceptance remain unverified.
-  Production use is blocked pending a maintained encryption build and checks.
+  The project builds and patches its own Windows encryption component.
+  It does not update itself. Production readiness has not been approved.
 
 7. TROUBLESHOOTING
+
+After an update or if the app cannot open storage
+  Keep the previous app and a verified pre-update backup on separate media.
+  Extract the whole new package into a fresh folder. Check for sqlcipher.dll
+  beside Household.exe. Never download a replacement DLL by itself. Restore
+  a copy of the backup in a fresh test profile. Compare posted rows, dates
+  and archived text before editing. If recovery fails, keep both copies.
+  Use the old app with the untouched old backup in another fresh profile.
+  Changes after that backup will be absent. Unposted work stays on the old PC.
 
 File missing or rejected
   Close the spreadsheet editor, finish the download and check the format.

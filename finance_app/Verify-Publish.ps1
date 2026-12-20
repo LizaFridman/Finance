@@ -19,7 +19,7 @@ foreach ($heading in 'SUPPORTED CAPABILITIES','MISSING CAPABILITIES','TROUBLESHO
 Assert-PublishedCopy "$PSScriptRoot/Desktop/SQLCipher-LICENSE.txt" 'SQLCipher-LICENSE.txt'
 foreach ($name in @(
     'COMPONENTS.txt', 'HtmlAgilityPack-LICENSE.txt', 'Microsoft.Data.Sqlite.Core-LICENSE.txt',
-    'SQLitePCLRaw-LICENSE.txt', 'LibTomCrypt-LICENSE.txt',
+    'SQLitePCLRaw-LICENSE.txt', 'OpenSSL-LICENSE.txt', 'MinGW-runtime.txt',
     'Microsoft.NETCore.App-LICENSE.txt', 'Microsoft.NETCore.App-THIRD-PARTY-NOTICES.txt',
     'Microsoft.WindowsDesktop.App-LICENSE.txt', 'Microsoft.WindowsDesktop.App-THIRD-PARTY-NOTICES.txt'
 )) {
@@ -34,9 +34,13 @@ foreach ($entry in $external) {
     if ($inventory -cnotcontains $entry.Name) { throw "Review missing notice for $($entry.Name)" }
 }
 
-# Identification only. Matching this unsupported preview DLL does not clear deployment.
-$expected = '895C0F5203352446F159D7780021B69B280DEC6347C434C7A643AD6B7D0D883B'
-if ((Get-FileHash -LiteralPath "$Directory/e_sqlcipher.dll" -Algorithm SHA256).Hash -ne $expected) {
+foreach ($file in 'e_sqlcipher.dll','SQLitePCLRaw.provider.e_sqlcipher.dll','SQLitePCLRaw.batteries_v2.dll','e_sqlite3.dll') {
+    if (Test-Path -LiteralPath "$Directory/$file") { throw "Mixed storage providers. Publish into a fresh folder. Found $file" }
+}
+
+# Identification only. An exact binary match alone does not clear deployment.
+$expected = '4D70AA2175EF23B70F3C317BF4355A8E28B31C04D193A3B5174436E74112BC23'
+if ((Get-FileHash -LiteralPath "$Directory/sqlcipher.dll" -Algorithm SHA256).Hash -ne $expected) {
     throw 'Native build changed. Repeat the support, provider, notice and recovery review.'
 }
-Write-Output "Preview inventory checked ($($external.Count) dependencies). Unsupported SQLCipher. Synthetic use only."
+Write-Output "Preview inventory checked ($($external.Count) dependencies). SQLCipher Community. Synthetic use only."

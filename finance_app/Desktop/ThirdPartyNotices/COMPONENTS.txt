@@ -11,27 +11,30 @@ Package copyright notice: © Microsoft Corporation. All rights reserved.
 MIT License in Microsoft.Data.Sqlite.Core-LICENSE.txt.
 https://github.com/dotnet/efcore/blob/release/10.0/LICENSE.txt
 
-SQLitePCLRaw.bundle_e_sqlcipher/2.1.11
-SQLitePCLRaw.core/2.1.13
-SQLitePCLRaw.lib.e_sqlcipher/2.1.11
-SQLitePCLRaw.provider.e_sqlcipher/2.1.11
-Copyright 2014-2024 SourceGear, LLC.
+SQLitePCLRaw.core/3.0.5
+SQLitePCLRaw.provider.sqlcipher/3.0.5
+Copyright 2014-2025 SourceGear, LLC.
 Apache License 2.0 in SQLitePCLRaw-LICENSE.txt.
-https://github.com/ericsink/SQLitePCL.raw/blob/v2.1.11/LICENSE.TXT
-The native e_sqlcipher.dll includes the components listed below.
+https://github.com/ericsink/SQLitePCL.raw/tree/ed046114d5a30534e13294d94d78eb73de896ad4
+The app builds sqlcipher.dll separately using the following components.
 
-SQLCipher/4.5.2 Community
-Copyright (c) 2008, ZETETIC LLC. All rights reserved.
+SQLCipher/4.22.0 Community
+Copyright (c) 2025, ZETETIC LLC. All rights reserved.
 BSD 3-Clause License in ../SQLCipher-LICENSE.txt.
-https://github.com/sqlcipher/sqlcipher/blob/v4.5.2/LICENSE
+https://github.com/sqlcipher/sqlcipher/blob/v4.22.0/LICENSE.md
 
-SQLite/3.39.2
+SQLite/3.55.0
 The original SQLite code is dedicated to the public domain.
 https://www.sqlite.org/copyright.html
 
-LibTomCrypt/1.18.2
-Public-domain dedication by Tom St Denis in LibTomCrypt-LICENSE.txt.
-https://github.com/libtom/libtomcrypt/blob/v1.18.2/LICENSE
+OpenSSL/3.5.10
+This product includes software developed by the OpenSSL Project.
+The statically linked libcrypto uses the Apache License 2.0 in OpenSSL-LICENSE.txt.
+https://github.com/openssl/openssl/blob/openssl-3.5.10/LICENSE.txt
+
+MinGW-w64 runtime (w64devkit 2.12.1)
+Runtime terms and attributions are in MinGW-runtime.txt.
+https://github.com/skeeto/w64devkit/releases/tag/v2.12.1
 
 runtimepack.Microsoft.NETCore.App.Runtime.win-x64/10.0.16
 runtimepack.Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16

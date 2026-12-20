@@ -2,7 +2,7 @@
 
 **Read the [Windows user manual](USER-MANUAL.txt) first.** Use fictional data only. Every new Windows package includes USER-MANUAL.txt beside Household.exe.
 
-Launch **artifacts/Windows/Household.exe** on Windows x64 after publishing. Keep its neighbouring files together. No SDK is needed to run the self-contained package. The app does not contact banks or sync data.
+Launch **artifacts/Windows-Community/Household.exe** on Windows x64 after publishing. Keep its neighbouring files together. No SDK is needed to run the self-contained package. The app does not contact banks or sync data.
 
 **Practice.** Review fictional mixed Hebrew/English purchases. Use Alt+S for shared, Alt+P for personal, Alt+C to clear. A private practice checkpoint persists under the current Windows profile in LocalAppData/HouseholdFinance/Practice. Windows user protection wraps its synthetic database key. Anyone using the same Windows login can reopen practice.
 
@@ -39,6 +39,8 @@ On a fresh profile, open **Ledger** before starting any reviews, enter the backu
 
 ## Build from this directory
 
+For the first build on Windows x64, follow the [native build and upgrade procedure](../docs/development/WINDOWS-DEPENDENCIES.md). From a checkout without spaces, run `pwsh -NoProfile -File ./Build-SqlCipher.ps1` in finance_app. This downloads hash-checked build inputs and compiles a local SQLCipher library. End users need only the complete published package.
+
 Use the x64 .NET 10 SDK selected by global.json. If using the isolated SDK on this workstation, first run these lines in PowerShell.
 
 ```powershell
@@ -52,9 +54,9 @@ $env:NUGET_PACKAGES="$PWD/artifacts/packages"
 dotnet restore --locked-mode
 dotnet build -c Release --no-restore
 dotnet test -c Release --no-build
-dotnet publish Desktop -c Release --no-restore -o artifacts/Windows
-./Verify-Publish.ps1 -Directory artifacts/Windows
-$check = Start-Process -FilePath "$PWD/artifacts/Windows/Household.exe" -ArgumentList '--self-check' -WindowStyle Hidden -Wait -PassThru
+dotnet publish Desktop -c Release --no-restore -o artifacts/Windows-Community
+./Verify-Publish.ps1 -Directory artifacts/Windows-Community
+$check = Start-Process -FilePath "$PWD/artifacts/Windows-Community/Household.exe" -ArgumentList '--self-check' -WindowStyle Hidden -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw 'Window self-check failed' }
 ```
 
@@ -68,4 +70,4 @@ Follow the [keyboard and recovery guide](Rehearsal/GUIDE.md). Transfer Recovery-
 
 ## Limits
 
-This is a preview. Only the current Hebrew card and UTF-8 HTML bank formats have been compared to available exports. Statement files stay in memory during preview. The ledger is a local preview. Settlement, budgeting, historical migration, network sync and mobile are pending. Do not use it to agree real payments. The SQLCipher package is deprecated and unsupported. See the [dependency review and patch procedure](../docs/development/WINDOWS-DEPENDENCIES.md). Keep ThirdPartyNotices, SQLCipher-LICENSE.txt and USER-MANUAL.txt with the application.
+This is a preview. Only the current Hebrew card and UTF-8 HTML bank formats have been compared to available exports. Statement files stay in memory during preview. The ledger is a local preview. Settlement, budgeting, historical migration, network sync and mobile are pending. Do not use it to agree real payments. This preview uses a project-built SQLCipher Community library. Repeat the two-PC checks for this build before deployment. See the [dependency review and patch procedure](../docs/development/WINDOWS-DEPENDENCIES.md). Keep ThirdPartyNotices, SQLCipher-LICENSE.txt and USER-MANUAL.txt with the application.

@@ -1,6 +1,0 @@
-LibTomCrypt 1.18.2 offers a choice of two licensing terms. This distribution
-uses the public-domain option.
-
-LibTomCrypt is public domain.  As should all quality software be.
-
-Tom St Denis

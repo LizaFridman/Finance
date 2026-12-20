@@ -1,6 +1,9 @@
 # Windows recovery and keyboard rehearsal
 
 Use two Windows x64 computers with separate Windows profiles. Allow about 30 minutes.
+This kit uses SQLCipher Community 4.22.0. Read App/USER-MANUAL.txt before starting.
+If a rehearsal is in progress, finish with the same kit. Use fresh test profiles
+for a new run with this build.
 Use only the supplied fictional bank export. Leave real profiles and ledgers untouched.
 Do not erase PC A. Shut it down or disconnect it during the recovery exercise.
 

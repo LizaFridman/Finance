@@ -9,6 +9,7 @@ public sealed partial class Vault : IDisposable
     public Vault(string file, byte[] key, bool existingOnly=false, int? maximumPages=null)
     {
         if (key.Length != 32) throw new ArgumentException("Invalid key size.");
+        SqlCipherRuntime.Initialize();
         db = new(new SqliteConnectionStringBuilder
         {
             DataSource=file, Password=Convert.ToBase64String(key), Pooling=false,
