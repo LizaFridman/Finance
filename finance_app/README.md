@@ -57,6 +57,12 @@ if ($check.ExitCode -ne 0) { throw 'Window self-check failed' }
 
 Tests use fabricated rows. The hidden check creates a WPF layout and searches Hebrew practice data without loading a real profile. For the private sample inventory see [source formats](../docs/development/source-formats.md).
 
+## Prepare a recovery rehearsal
+
+From finance_app with the SDK environment above, run `./Rehearsal/New-Kit.ps1` in PowerShell. Each build gets a new local folder under artifacts/Rehearsal. Use Kit/Start rehearsal.cmd on PC A with PC-A-only.xls from its parent folder. The launcher passes `--rehearsal` and uses %LOCALAPPDATA%/HouseholdFinanceRehearsal. Launching the executable directly opens the ordinary profile.
+
+Follow the [keyboard and recovery guide](Rehearsal/GUIDE.md). Transfer Recovery-kit.zip and the encrypted synthetic backup to PC B. Compare the ZIP hash with the build output using Get-FileHash. Extract before running. The kit includes a [blank result sheet](Rehearsal/RESULTS.txt). Keep completed forms local. Share only sanitized outcomes.
+
 ## Limits
 
 This is a preview. Only the current Hebrew card and UTF-8 HTML bank formats have been compared to available exports. Statement files stay in memory during preview. The ledger is a local preview. Settlement, budgeting, historical migration, network sync and mobile are pending. Do not use it to agree real payments. The bundled unofficial SQLCipher native build is under evaluation. Review its upstream support, licence notices and patch policy before any production deployment.

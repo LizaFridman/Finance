@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Globalization;
-using System.IO;
 using System.Windows;
 using Household.Storage;
 using Microsoft.Win32;
@@ -21,10 +20,9 @@ public partial class LedgerWindow : Window
         public int EvidenceCount => Line.EvidenceCount;
     }
 
-    static readonly string AppFolder = Path.Combine(Environment.GetFolderPath(
-        Environment.SpecialFolder.LocalApplicationData), "HouseholdFinance");
-    readonly string directory = Path.Combine(AppFolder, "Ledger");
-    readonly string reviewDirectory = Path.Combine(AppFolder, "Review");
+    readonly DesktopProfile profile;
+    readonly string directory;
+    readonly string reviewDirectory;
     readonly Func<LedgerStore, PostResult>? save;
     LedgerStore? store;
     readonly bool unlockForReview;
@@ -34,18 +32,20 @@ public partial class LedgerWindow : Window
     bool busy;
     bool exists;
 
-    public LedgerWindow() : this(null) { }
-
-    internal LedgerWindow(bool unlockForReview) : this(null)
+    internal LedgerWindow(DesktopProfile profile, bool unlockForReview) : this(profile)
     {
         this.unlockForReview = unlockForReview;
         Prompt.Text = "Unlock the ledger to load and protect posted statement identities before opening review.";
     }
 
-    internal LedgerWindow(Func<LedgerStore, PostResult>? save)
+    internal LedgerWindow(DesktopProfile profile, Func<LedgerStore, PostResult>? save = null)
     {
+        this.profile = profile;
+        directory = profile.Ledger;
+        reviewDirectory = profile.Review;
         this.save = save;
         InitializeComponent();
+        Title = profile.Title(Title);
         Post.Visibility = save == null ? Visibility.Collapsed : Visibility.Visible;
         RefreshCredentials();
     }
@@ -168,7 +168,7 @@ public partial class LedgerWindow : Window
                 Reopened = preview;
                 return;
             }
-            new ReviewWindow(new ReviewJournal(reviewDirectory), preview, 0, readOnly: true)
+            new ReviewWindow(profile, new ReviewJournal(reviewDirectory), preview, 0, readOnly: true)
                 { Owner = this }.ShowDialog();
             Notice.Text = "Archived statement opened for inspection.";
         }, "Could not open the archived statement or its saved review.");

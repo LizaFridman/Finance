@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using Household.Imports;
 using Household.Storage;
@@ -8,21 +9,32 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        if (e.Args.Contains("--self-check"))
+        var mode = DesktopProfile.Parse(e.Args);
+        if (mode == LaunchMode.Invalid)
+        {
+            Shutdown(64);
+            return;
+        }
+        if (mode == LaunchMode.SelfCheck)
         {
             // No visible window or user data during package validation.
-            var scratch=System.IO.Directory.CreateTempSubdirectory("household-smoke-");
+            var scratch=Directory.CreateTempSubdirectory("household-smoke-");
+            var profile=DesktopProfile.Local(scratch.FullName, rehearsal:true);
             bool passed=false;
             int ledgerStatus=3;
             ShutdownMode=ShutdownMode.OnExplicitShutdown;
             try
             {
-                using(var first=new MainWindow(true,scratch.FullName))
-                    passed=first.CheckLayout(false);
-                using(var reopened=new MainWindow(true,scratch.FullName))
+                passed=CheckProfiles(scratch.FullName);
+                using(var first=new MainWindow(profile,checking:true))
+                    passed=passed && IsRehearsal(first) && first.CheckLayout(false);
+                using(var reopened=new MainWindow(profile,checking:true))
                     passed=passed && reopened.CheckLayout(true);
-                var file=System.IO.Path.Combine(scratch.FullName,"sample.xls");
-                System.IO.File.WriteAllText(file,"""
+                var ledger=new LedgerWindow(profile);
+                passed=passed && IsRehearsal(ledger);
+                ledger.Close();
+                var file=Path.Combine(scratch.FullName,"sample.xls");
+                File.WriteAllText(file,"""
                     <table><tr><th>תאריך</th><th>תאריך ערך</th><th>תיאור</th><th>אסמכתא</th>
                     <th>בחובה</th><th>בזכות</th><th>היתרה בש"ח</th><th></th><th></th></tr>
                     <tr><td>01/11/2026</td><td>01/11/2026</td><td>מכולת</td><td></td>
@@ -32,8 +44,8 @@ public partial class App : Application
                     """);
                 foreach(bool resume in new[]{false,true})
                 {
-                    var window=new ReviewWindow(new ReviewJournal(scratch.FullName),PreviewBatch.Read([file]),1,scratch.FullName);
-                    passed=passed && window.CheckReview(resume);
+                    var window=new ReviewWindow(profile,new ReviewJournal(profile.Review),PreviewBatch.Read([file]),1);
+                    passed=passed && IsRehearsal(window) && window.CheckReview(resume);
                     if (resume) ledgerStatus=window.CheckLedgerReadiness();
                     window.Close();
                 }
@@ -41,14 +53,44 @@ public partial class App : Application
             catch { passed=false; }
             finally
             {
-                foreach(var name in new[]{"practice.db","practice.key","practice.db-journal",
-                    "review.v1","review.v1.lock","review.v1.previous","sample.xls"})
-                    System.IO.File.Delete(System.IO.Path.Combine(scratch.FullName,name));
+                DeleteCheckFiles(profile.Practice, "practice.db", "practice.key", "practice.db-journal");
+                DeleteCheckFiles(profile.Review, "review.v1", "review.v1.lock", "review.v1.previous");
+                if (Directory.Exists(profile.Root)) Directory.Delete(profile.Root);
+                File.Delete(Path.Combine(scratch.FullName,"sample.xls"));
                 scratch.Delete();
             }
             Shutdown(!passed ? 2 : ledgerStatus);
             return;
         }
-        new MainWindow().Show();
+        var localData=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        new MainWindow(DesktopProfile.Local(localData, mode == LaunchMode.Rehearsal)).Show();
+    }
+
+    static bool IsRehearsal(Window window) =>
+        window.Title.StartsWith("REHEARSAL · Synthetic files only · ", StringComparison.Ordinal);
+
+    static void DeleteCheckFiles(string directory, params string[] names)
+    {
+        if (!Directory.Exists(directory)) return;
+        foreach (string name in names)
+            File.Delete(Path.Combine(directory, name));
+        Directory.Delete(directory);
+    }
+
+    static bool CheckProfiles(string localData)
+    {
+        var standard = DesktopProfile.Local(localData, rehearsal:false);
+        var rehearsal = DesktopProfile.Local(localData, rehearsal:true);
+        return DesktopProfile.Parse([]) == LaunchMode.Standard
+            && DesktopProfile.Parse(["--rehearsal"]) == LaunchMode.Rehearsal
+            && DesktopProfile.Parse(["--self-check"]) == LaunchMode.SelfCheck
+            && DesktopProfile.Parse(["--unknown"]) == LaunchMode.Invalid
+            && DesktopProfile.Parse(["--self-check", "--rehearsal"]) == LaunchMode.Invalid
+            && Path.GetRelativePath(localData, standard.Root) == "HouseholdFinance"
+            && Path.GetRelativePath(localData, rehearsal.Root) == "HouseholdFinanceRehearsal"
+            && standard.Title("Test") == "Test"
+            && new[] { rehearsal.Inbox, rehearsal.Ledger, rehearsal.Practice, rehearsal.Review }
+                .Select(path => Path.GetRelativePath(rehearsal.Root, path))
+                .SequenceEqual(new[] { "Inbox", "Ledger", "Practice", "Review" });
     }
 }

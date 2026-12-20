@@ -22,8 +22,8 @@ public partial class MainWindow : Window, IDisposable
             ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
     }
     readonly Vault? store;
-    readonly Inbox inbox=new(Path.Combine(Environment.GetFolderPath(
-        Environment.SpecialFolder.LocalApplicationData),"HouseholdFinance","Inbox"));
+    readonly DesktopProfile profile;
+    readonly Inbox inbox;
     readonly DispatcherTimer monitor=new() { Interval=TimeSpan.FromSeconds(3) };
     PreviewBatch? downloads;
     PreviewBatch? displayed;
@@ -36,17 +36,19 @@ public partial class MainWindow : Window, IDisposable
     List<Line> lines=[];
     bool preview, busy;
     string summary="";
-    public MainWindow(bool checking=false,string? testDirectory=null)
+    internal MainWindow(DesktopProfile profile,bool checking=false)
     {
+        this.profile=profile;
+        inbox=new Inbox(profile.Inbox);
         InitializeComponent();
-        if(checking && testDirectory!=null)
-            store=Vault.Rehearsal(testDirectory);
+        Title=profile.Title(Title);
+        if(checking)
+            store=Vault.Rehearsal(profile.Practice);
         else if (!checking)
         {
             try
             {
-                store=Vault.Rehearsal(Path.Combine(Environment.GetFolderPath(
-                    Environment.SpecialFolder.LocalApplicationData),"HouseholdFinance","Practice"));
+                store=Vault.Rehearsal(profile.Practice);
             }
             catch { /* Fail closed and label the unsaved rehearsal. */ }
         }
@@ -191,8 +193,7 @@ public partial class MainWindow : Window, IDisposable
         if(busy) return;
         try
         {
-            var folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "HouseholdFinance","Review");
+            var folder=profile.Review;
             var selected=(Sources.SelectedItem as FileResult)?.Batch??0;
             ReviewJournal journal;
             try { journal=new ReviewJournal(folder); }
@@ -207,16 +208,16 @@ public partial class MainWindow : Window, IDisposable
                 ReviewJournal.RecoverPrevious(folder);
                 journal=new ReviewJournal(folder);
             }
-            if(!journal.HasLedgerProtection && LedgerStore.Exists(Path.Combine(Path.GetDirectoryName(folder)!,"Ledger")))
+            if(!journal.HasLedgerProtection && LedgerStore.Exists(profile.Ledger))
             {
-                var ledger=new LedgerWindow(unlockForReview:true){Owner=this};
+                var ledger=new LedgerWindow(profile,unlockForReview:true){Owner=this};
                 ledger.ShowDialog();
                 journal=new ReviewJournal(folder);
                 if(!journal.HasLedgerProtection) return;
                 if(ledger.ReviewReconciled)
                     Status.Text="Posted review recovered. A protected copy of the earlier checkpoint was kept.";
             }
-            new ReviewWindow(journal,displayed??downloads,selected,inbox.Folder){Owner=this}.ShowDialog();
+            new ReviewWindow(profile,journal,displayed??downloads,selected){Owner=this}.ShowDialog();
         }
         catch(Exception ex) when(ex is not OutOfMemoryException)
         {
@@ -228,13 +229,11 @@ public partial class MainWindow : Window, IDisposable
         if (busy) return;
         try
         {
-            var ledger=new LedgerWindow {Owner=this};
+            var ledger=new LedgerWindow(profile){Owner=this};
             ledger.ShowDialog();
             if (ledger.Reopened is PreviewBatch archived)
             {
-                var folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "HouseholdFinance","Review");
-                new ReviewWindow(new ReviewJournal(folder),archived,1,inbox.Folder){Owner=this}.ShowDialog();
+                new ReviewWindow(profile,new ReviewJournal(profile.Review),archived,1){Owner=this}.ShowDialog();
             }
         }
         catch (Exception error) when (error is not OutOfMemoryException)

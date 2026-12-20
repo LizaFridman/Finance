@@ -32,21 +32,22 @@ public partial class ReviewWindow : Window
     }
 
     readonly ReviewJournal journal;
+    readonly DesktopProfile profile;
     readonly PreviewBatch? preview;
-    readonly string? inboxDirectory;
     readonly bool readOnly;
     Statement? current;
     bool mapped;
     bool updating;
 
-    public ReviewWindow(ReviewJournal journal, PreviewBatch? batch, int selected, string? inboxDirectory = null,
+    internal ReviewWindow(DesktopProfile profile, ReviewJournal journal, PreviewBatch? batch, int selected,
         bool readOnly = false)
     {
         this.journal = journal;
         preview = batch;
-        this.inboxDirectory = inboxDirectory;
+        this.profile = profile;
         this.readOnly = readOnly;
         InitializeComponent();
+        Title = profile.Title(Title);
         if (readOnly)
         {
             ReviewHelp.Text = "Archived original with local review choices. See the ledger for posted decisions.";
@@ -208,14 +209,14 @@ public partial class ReviewWindow : Window
 
     void SaveToLedger(object sender, RoutedEventArgs e)
     {
-        if (!ReadyToPost() || current is not Statement statement || preview == null || inboxDirectory == null)
+        if (readOnly || !ReadyToPost() || current is not Statement statement || preview == null)
             return;
         try
         {
-            var ledger = new LedgerWindow(store =>
+            var ledger = new LedgerWindow(profile, store =>
             {
                 journal.RefreshLedgerProtection();
-                return LedgerPosting.Save(store, journal, preview, statement.Number, inboxDirectory);
+                return LedgerPosting.Save(store, journal, preview, statement.Number, profile.Inbox);
             }) { Owner = this };
             ledger.ShowDialog();
             if (ledger.ReviewReconciled)
@@ -284,7 +285,7 @@ public partial class ReviewWindow : Window
         if (Matches == null || Table == null) return;
         var rows = Table.SelectedItems.OfType<Line>().ToArray();
         bool ready = Ready();
-        Post.IsEnabled = ReadyToPost() && inboxDirectory != null;
+        Post.IsEnabled = ReadyToPost() && !readOnly;
         PostStatus.Text = Post.IsEnabled ? "" : "Confirm the statement dates and review every row to save to the ledger.";
         Actions.IsEnabled = !readOnly && ready && rows.Length > 0;
         Selection.Text = readOnly ? ""
@@ -411,7 +412,7 @@ public partial class ReviewWindow : Window
 
     internal int CheckLedgerReadiness()
     {
-        if (inboxDirectory == null || !Ready() || ReadyToPost() || Post.IsEnabled) return 4;
+        if (!Ready() || ReadyToPost() || Post.IsEnabled) return 4;
         SearchBox.Clear();
         if (Table.SelectedItem is not Line { Choice: ReviewChoice.Pending }) return 5;
         var personal = Actions.Children.OfType<Button>().First(button => Equals(button.Tag,"Personal"));

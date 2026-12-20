@@ -23,6 +23,14 @@
 
 4. Explicit restore also checks an older related backup. Its posted decisions win while unrelated drafts remain. Review keeps a Windows-user-protected review.v1.*.displaced copy of a divergent checkpoint. Inspect pending rows before reposting. The final suite passed 58/58. The self-contained Windows package passed --self-check with SDK paths removed. Overlapping builds caused a transient file lock, then a serial locked restore, non-incremental Release build and 58/58 tests passed with no warnings or errors. See registry for commands. No second PC or human keyboard rehearsal yet.
 
+## Rehearsal preparation · 2026-12-20 after 2a38a82
+
+1. Rehearsal/statement.html and Tests/RehearsalTests.cs supply and exercise three synthetic Hebrew/English bank rows. From finance_app, dotnet test Tests -c Release --no-restore --filter FullyQualifiedName~RehearsalTests passed 1/1. The test removes its temporary source tree before recovery. This is a same-machine simulation. Next prepare isolated launcher, checklist and portable kit.
+
+2. DesktopProfile and WPF startup route --rehearsal to a separate HouseholdFinanceRehearsal tree. All three titles identify rehearsal mode. Invalid launch modes exit 64. Isolated SDK locked restore and non-incremental Release build clean, 59/59 tests passed. Next verify the actual transfer ZIP and its self-check.
+
+3. Rehearsal/New-Kit.ps1 produced a local kit. The extracted transfer ZIP passed restricted-PATH --self-check (0) and rejected --rehearsal --self-check (64). The PC A fixture matched the tested file and the ZIP excluded original, ledger and review data. [Keyboard and recovery guide](../../finance_app/Rehearsal/GUIDE.md) and [results sheet](../../finance_app/Rehearsal/RESULTS.txt) are included. Build again per [README](../../finance_app/README.md) if needed. No physical PC B or human keyboard result yet.
+
 ## Resume here
 
 - [x] M05/M06 posted identities, different-checkpoint recovery and interrupted posting and cleanup retries. Settlement logic unchanged.

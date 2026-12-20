@@ -1,0 +1,19 @@
+Windows recovery rehearsal | Synthetic data only
+Use PASS, FAIL or BLOCKED for every item. Blank means untested.
+Record no usernames, device names, paths, passwords, screenshots or financial data.
+
+Date and Kit-ID
+A Windows version, keyboard layout, display scaling
+B Windows version, keyboard layout, display scaling
+A1 Rehearsal title and fresh profile
+A2 Practice shortcuts, focus and cancellation
+A3 Three rows, dates and all decision keys
+A4 Restart retained decisions, cancelled save did not post
+A5 One posted statement, three evidence counts and external backup
+B1 Separate computer, fresh profile, matching kit, no original or source profile
+B2 Wrong password rejected, correct restore accepted
+B3 Three amounts, decisions, dates, Hebrew text and locked source
+B4 Restart without transfer drive, archived review still available
+K  Visible focus, forward and reverse navigation, no mouse or focus traps on both PCs
+Failures or blockers by step, key pressed, expected and observed behavior
+Retest date and result
