@@ -3,7 +3,7 @@
 A personal finance project for reviewing manually uploaded statements and calculating
 shared expenses between two partners.
 
-**Current status.** The [Windows preview](finance_app/README.md) saves local review decisions and tracks confirmed statement coverage for Hebrew Excel exports. Originals stay read-only. Live settlement is not ready. The legacy application remains untouched.
+**Current status.** The [Windows preview](finance_app/README.md) saves local review decisions and tracks confirmed statement coverage for Hebrew Excel exports. Only use synthetic data. Posting can remove a matching Inbox copy after verified backup. See the [user manual](finance_app/USER-MANUAL.txt) for supported features, limits and troubleshooting. The legacy application remains untouched.
 
 ## Start here
 

@@ -7,7 +7,8 @@
     <SelfContained>true</SelfContained>
   </PropertyGroup>
   <ItemGroup>
-    <None Update="SQLCipher-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="SQLCipher-LICENSE.txt;ThirdPartyNotices/*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" />
+    <None Include="../USER-MANUAL.txt" Link="USER-MANUAL.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" />
     <ProjectReference Include="../Domain/Domain.csproj" />
     <ProjectReference Include="../Storage/Storage.csproj" />
     <ProjectReference Include="../Imports/Imports.csproj" />

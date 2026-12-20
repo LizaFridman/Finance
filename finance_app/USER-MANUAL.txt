@@ -1,0 +1,127 @@
+HOUSEHOLD FINANCE  |  WINDOWS PREVIEW
+User manual  •  20 December 2026  •  Windows x64
+
+Use this build with fictional data only. Its database component is no longer
+maintained by the package publisher. Do not use it to agree payments or store
+personal statements. Keep this manual with the copy of the app it came with.
+
+1. GET STARTED
+
+Extract the complete package before opening it. Keep all files together.
+For the two-PC test, run Start rehearsal.cmd. Check that each window title
+begins with REHEARSAL. Stop if it does not. Follow READ-ME.txt in the kit
+and record results in RESULTS.txt. Use only PC-A-only.xls on the first PC.
+
+Opening Household.exe directly starts the ordinary profile. The app opens
+in Practice with fictional purchases. Choose a row and press Alt+S for
+Shared, Alt+P for Personal or Alt+C to clear. Practice remembers your choices
+under this Windows login. Its example partner share is for practice only.
+
+2. SUPPORTED CAPABILITIES
+
+• Preview the tested Hebrew card workbook (.xlsx) and UTF-8 bank table
+  exported as .xls. A matching filename extension alone is insufficient.
+• Search Hebrew or English text, review overlapping exports, record decisions
+  and check date coverage separately for each source.
+• Save reviewed statements and encrypted originals to a local ledger.
+  Back up, restore and reopen posted reviews under a fresh Windows login.
+
+3. OPEN AND REVIEW A STATEMENT
+
+Press Alt+O or drop a file into the window. Preview leaves originals in
+place. Select a file to check its status. Alt+T returns to Practice.
+Alternatively, Alt+I opens the Inbox. Put test exports at its top level,
+wait for two stable scans and press Alt+D to see downloads. Files sitting
+in the Inbox are ordinary unencrypted files.
+
+Press Alt+R for Review. Choose a source such as Bank 1. Reuse it for the
+same account and choose another slot for a different account. Enter the
+actual statement start and end dates and confirm. Leave both blank if
+unknown. You can review now and supply the dates before posting.
+
+Select a row or use Ctrl or Shift to select several. In Review, Alt+S marks
+Shared, Alt+P Personal, Alt+E Excluded and Alt+U returns rows to pending.
+To resume, reopen the same file even if renamed. A changed file needs review.
+
+For overlapping files, link a pending row to an earlier purchase only when
+you know they are the same. A link shares one decision. Classify genuine
+repeat purchases separately. Undo links on the later file before posting.
+Check the source and links carefully. Posting fixes both permanently.
+
+Coverage & gaps shows confirmed dates including drafts. The default period
+runs from the 11th through the next 10th. A complete period does not prove
+that every payment is present or that the partners have settled.
+
+4. SAVE AND BACK UP
+
+Finish every row and enter both dates. Choose Save to ledger. Create or
+unlock the ledger with a separate passphrase of at least 12 characters.
+Keep it apart from backups. There is no password reset.
+
+Check the entire original before confirming Save reviewed statement. Never
+include credentials or government IDs. Screening can miss sensitive text.
+The app saves an encrypted original and creates a full local backup. Only
+then can it remove the matching Inbox copy. External originals remain.
+
+Press Alt+L from the main window to open Ledger. Unlock it and choose Open
+archived review to inspect the original. To correct dates or classifications,
+review the change and save to the ledger again. A local edit alone does
+not update the posted ledger.
+
+Use Create encrypted backup to save a complete copy on a separate private
+drive. Keep the entire ledger-backup-* folder. Local snapshots accumulate
+and cannot protect against loss of this PC. Monitor free space.
+
+5. RESTORE ON ANOTHER PC
+
+Use a fresh profile in the same mode. Open Ledger before starting reviews.
+Enter the backup passphrase, choose Restore backup and select the individual
+ledger-backup-* folder. The destination must be empty. After verification,
+unlock and compare the rows, decisions, coverage and archived text. Restart
+without the transfer drive and check again. Keep the original backup.
+
+The ordinary profile is under %LOCALAPPDATA%\HouseholdFinance and rehearsal
+uses %LOCALAPPDATA%\HouseholdFinanceRehearsal. Anyone with the same Windows
+login can access its local reviews. Practice and unposted drafts stay with
+that login. They are outside ledger backups.
+
+6. MISSING CAPABILITIES
+
+• No live bank connection, arbitrary Excel layouts, PDF or CSV imports.
+• No agreed partner balance, settlement, rent schedule, personal budgets,
+  completed historical migration or household dashboards.
+• No device sync, mobile app, automatic backup pruning or password recovery.
+• Physical two-PC recovery and manual keyboard acceptance remain unverified.
+  Production use is blocked pending a maintained encryption build and checks.
+
+7. TROUBLESHOOTING
+
+File missing or rejected
+  Close the spreadsheet editor, finish the download and check the format.
+  Use the original export. Renaming a different format will not convert it.
+  Clear search and Pending only if rows seem missing.
+
+Save to ledger disabled
+  Confirm the source and both dates. Resolve every pending row. Check that
+  the selected statement is open for editing. Reopen Review after recovery.
+
+Backup failed or Inbox copy still present
+  Unlock Ledger first to see what committed. Keep the original. Check disk
+  space and folder access, close programs using the file, then retry the
+  same unchanged statement. Never remove the only copy to clear an error.
+
+Restore fails or ledger will not unlock
+  Check mode, passphrase, complete backup folder and destination. Never
+  empty an existing ledger to force a restore. Try a fresh test profile
+  and another verified backup. Keep damaged files separate.
+
+Review is stale, unreadable or different after recovery
+  Reopen under the original Windows login. If offered, the previous save
+  may lose the last edit. Unlock Ledger and reopen Review. Posted evidence
+  takes precedence during conflict recovery. Check pending links again.
+  A displaced checkpoint is retained under Review as review.v1.*.displaced.
+  Keep it for investigation. Avoid replacing files by hand.
+
+Still blocked
+  Record the step, key pressed and sanitized error. Leave out passwords,
+  financial details, filenames, screenshots and identifying paths.

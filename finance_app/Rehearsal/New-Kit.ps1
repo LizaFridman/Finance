@@ -11,6 +11,7 @@ try {
     if ($LASTEXITCODE) { throw 'Locked restore failed' }
     dotnet publish Desktop -c Release --no-restore -o $app -v:q
     if ($LASTEXITCODE) { throw 'Publish failed' }
+    & ./Verify-Publish.ps1 -Directory $app
     foreach ($name in 'Household.exe','SQLCipher-LICENSE.txt') {
         if (!(Test-Path -LiteralPath (Join-Path $app $name) -PathType Leaf)) { throw "Missing $name" }
     }

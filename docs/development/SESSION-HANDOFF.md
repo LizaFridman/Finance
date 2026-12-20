@@ -1,4 +1,4 @@
-# Finance implementation handoff · 2026-12-19
+# Finance implementation handoff · 2026-12-20
 
 [Start here](START-HERE.md) · [Active intent](../change-registry/entries/FIN-20261010-excel-mvp-b7e2.md) · [Roadmap](IMPLEMENTATION-PLAN.md) · [Usage and build](../../finance_app/README.md)
 
@@ -31,8 +31,20 @@
 
 3. Rehearsal/New-Kit.ps1 produced a local kit. The extracted transfer ZIP passed restricted-PATH --self-check (0) and rejected --rehearsal --self-check (64). The PC A fixture matched the tested file and the ZIP excluded original, ledger and review data. [Keyboard and recovery guide](../../finance_app/Rehearsal/GUIDE.md) and [results sheet](../../finance_app/Rehearsal/RESULTS.txt) are included. Build again per [README](../../finance_app/README.md) if needed. No physical PC B or human keyboard result yet.
 
+## Dependency review · 2026-12-20 after 66287e4
+
+1. Probed the existing win-x64 publish via a synthetic in-memory connection. SQLCipher 4.5.2 community, SQLite 3.39.2 and LibTomCrypt 1.18.2 loaded. NuGet reports both 2.1.11 encryption packages deprecated, no vulnerable Desktop package reported. This blocks production use. Next document patch policy, verify packaged notices and include the current user manual. The user is running the two-PC rehearsal independently.
+
+2. Added finance_app/USER-MANUAL.txt, linked both READMEs and made manual review part of START-HERE. Checked the Windows preview instructions against the WPF screens, import formats, posting and restore behavior. Use synthetic data only. Next check package parity and notices.
+
+3. Desktop now packages the manual, tagged SQLCipher notice and ThirdPartyNotices inventory. NativeBuildTests pins the observed engine and provider versions for review. Locked restore and Release build clean, 60/60 tests passed. Next verify a separate fresh ZIP, including missing-file rejection. Do not replace the user's ongoing rehearsal kit.
+
+4. [Dependency review and patch policy](WINDOWS-DEPENDENCIES.md) documents the unsupported build and Microsoft distribution terms. A separate fresh ZIP passed Verify-Publish.ps1 and restricted-PATH checks (0 and 64). Negative copies rejected stale manual, absent inventory, altered DLL and dependency drift. Current [manual](../../finance_app/USER-MANUAL.txt) was checked and shipped in that verification kit only. Keep using the same kit on both rehearsal PCs.
+
 ## Resume here
 
 - [x] M05/M06 posted identities, different-checkpoint recovery and interrupted posting and cleanup retries. Settlement logic unchanged.
-- [ ] Rehearse recovery on a separate Windows PC with synthetic files, human keyboard review and loss of the original profile. Verify SQLCipher build support, patch policy and remaining third-party notices before deployment. Screening cannot identify every unlabeled secret. Full local snapshots accumulate without pruning.
+- [ ] Rehearse recovery on a separate Windows PC with synthetic files, human keyboard review and loss of the original profile. Record the user results when available.
+- [x] Verify SQLCipher support, document patch policy and package notices and manual.
+- [ ] Qualify a maintained encrypted build and resolve external distribution obligations before deployment. Screening cannot identify every unlabeled secret. Full local snapshots accumulate without pruning.
 - [ ] M07 historical reconciliation follows these checks. No live settlement, sync or mobile yet. Preserve legacy files, local settings and personal data. Never stage private exports, credentials, databases or build artifacts.

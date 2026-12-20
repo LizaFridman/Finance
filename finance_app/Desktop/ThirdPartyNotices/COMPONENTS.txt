@@ -1,0 +1,52 @@
+Household Finance third-party notices for Windows x64
+
+HtmlAgilityPack/1.12.4
+Copyright © ZZZ Projects Inc.
+MIT License in HtmlAgilityPack-LICENSE.txt.
+https://github.com/zzzprojects/html-agility-pack/blob/master/LICENSE
+
+Microsoft.Data.Sqlite.Core/10.0.14
+Copyright (c) .NET Foundation and Contributors.
+Package copyright notice: © Microsoft Corporation. All rights reserved.
+MIT License in Microsoft.Data.Sqlite.Core-LICENSE.txt.
+https://github.com/dotnet/efcore/blob/release/10.0/LICENSE.txt
+
+SQLitePCLRaw.bundle_e_sqlcipher/2.1.11
+SQLitePCLRaw.core/2.1.13
+SQLitePCLRaw.lib.e_sqlcipher/2.1.11
+SQLitePCLRaw.provider.e_sqlcipher/2.1.11
+Copyright 2014-2024 SourceGear, LLC.
+Apache License 2.0 in SQLitePCLRaw-LICENSE.txt.
+https://github.com/ericsink/SQLitePCL.raw/blob/v2.1.11/LICENSE.TXT
+The native e_sqlcipher.dll includes the components listed below.
+
+SQLCipher/4.5.2 Community
+Copyright (c) 2008, ZETETIC LLC. All rights reserved.
+BSD 3-Clause License in ../SQLCipher-LICENSE.txt.
+https://github.com/sqlcipher/sqlcipher/blob/v4.5.2/LICENSE
+
+SQLite/3.39.2
+The original SQLite code is dedicated to the public domain.
+https://www.sqlite.org/copyright.html
+
+LibTomCrypt/1.18.2
+Public-domain dedication by Tom St Denis in LibTomCrypt-LICENSE.txt.
+https://github.com/libtom/libtomcrypt/blob/v1.18.2/LICENSE
+
+runtimepack.Microsoft.NETCore.App.Runtime.win-x64/10.0.16
+runtimepack.Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.16
+Copyright (c) .NET Foundation and Contributors.
+MIT license texts are in Microsoft.NETCore.App-LICENSE.txt and
+Microsoft.WindowsDesktop.App-LICENSE.txt. The runtime pack and WPF notices
+are in the corresponding THIRD-PARTY-NOTICES.txt files.
+
+Microsoft applies the .NET Library License to coreclr.dll,
+Microsoft.DiaSymReader.Native.amd64.dll, PresentationNative_cor3.dll,
+vcruntime140_cor3.dll and wpfgfx_cor3.dll.
+https://dotnet.microsoft.com/dotnet_library_license.htm
+
+Microsoft applies the Windows SDK License to D3DCompiler_47_cor3.dll.
+https://learn.microsoft.com/legal/windows-sdk/license
+
+Microsoft identifies the applicable terms in its Windows .NET license guide.
+https://github.com/dotnet/core/blob/main/license-information-windows.md

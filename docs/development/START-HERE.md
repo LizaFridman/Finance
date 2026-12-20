@@ -33,6 +33,8 @@ Do not reread every file in `Gemini Plan/` routinely. This roadmap incorporates 
 
 ## Finishing or handing off
 
+- Keep the [Windows user manual](../../finance_app/USER-MANUAL.txt) current in the same change as each user-visible feature, limit, recovery procedure or release. Review supported and missing capabilities, troubleshooting, shortcuts and safety warnings against the actual build. Update its edition date and any assigned release version. Before publishing, check the packaged copy against the source and record the review in the handoff. Keep user instructions readable offline.
+
 - Run checks appropriate to the changed behavior. Record exact commands, results, test revision or working-tree state, and any untested aspect. Synthetic tests and local real-statement reconciliation are different evidence.
 - Check only completed task steps. Mark blocked steps with the concrete missing input; never mark the whole entry implemented until all MVP acceptance conditions pass.
 - Update the same registry entry, its index if status changes, and `SESSION-HANDOFF.md`. Record changed paths, new decisions, stale checks, failures, and the exact next step.

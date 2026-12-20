@@ -4,6 +4,7 @@
 *.pdf
 *.db*
 *.sqlite*
+!/Desktop/ThirdPartyNotices/Microsoft.Data.Sqlite.Core-LICENSE.txt
 *.key
 *.bak
 *.vault

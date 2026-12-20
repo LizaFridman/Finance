@@ -112,6 +112,10 @@ The [implementation roadmap](../../development/IMPLEMENTATION-PLAN.md) covers M0
 
 ## Implementation and evidence
 
+2026-12-20 · M01/M05 working tree after 66287e4 on master. [Support evidence and patch procedure](../../development/WINDOWS-DEPENDENCIES.md). Desktop publishes the tagged grant, third-party notices and offline user manual. No dependency or ledger migration. NativeBuildTests confirms SQLCipher 4.5.2 community, SQLite 3.39.2 and LibTomCrypt 1.18.2. NuGet access was blocked inside the sandbox. Online Desktop transitive vulnerable and deprecated checks outside it found no known vulnerable package and two deprecated encryption packages. No assurance of embedded library coverage.
+
+From finance_app with the isolated SDK, dotnet restore --locked-mode, dotnet build -c Release --no-restore --no-incremental -v:q and dotnet test -c Release --no-build -v:q passed with zero warnings/errors and 60/60 tests. ./Rehearsal/New-Kit.ps1 and ./Verify-Publish.ps1 against the extracted App passed for all eight dependencies. Restricted-PATH --self-check returned 0 and invalid combined modes 64. Separate negative fixtures rejected missing inventory, stale manual, changed DLL and unlisted package version. No changes to the ongoing rehearsal kit.
+
 2026-12-20 · M05/M06 and partial M10C, master working tree after 2a38a82. DesktopProfile separates rehearsal windows and local state. Rehearsal/ contains a synthetic bank export, kit builder, manual checklist and blank results. Tests/RehearsalTests.cs restores after removing its temporary source profile. No migration. From finance_app with SDK 10.0.405 ran dotnet restore --locked-mode, dotnet build -c Release --no-restore --no-incremental -v:q, dotnet test -c Release --no-build -v:q (clean build, 59/59 passed), ./Rehearsal/New-Kit.ps1. Extracted ZIP with restricted PATH returned 0 for --self-check and 64 for --rehearsal --self-check. Checked fixture equality and transfer exclusions. Local automation only. Two-PC execution and manual keyboard checks pending.
 
 2026-12-19 · M05/M06 working tree on master after 8f11684. Storage pins posted sources and evidence links under the review lock and reconciles divergent checkpoints on unlock. Desktop blocks stale posting and requests an unlock for legacy or recovered reviews. Unrelated drafts survive, affected links return to review and a protected displaced checkpoint stays local. No schema or settlement change. From finance_app with isolated SDK 10.0.405 ran dotnet restore --locked-mode, dotnet build -c Release --no-restore --no-incremental -v:q, dotnet test -c Release --no-build -v:q. Concurrent builds briefly contended for generated files. Serial repeat clean, 58/58 synthetic tests passed including older-backup recovery. dotnet publish Desktop -c Release --no-restore -o artifacts/Windows -v:q succeeded and restricted-PATH Household.exe --self-check exited 0. Separate PC and human review outstanding.
@@ -149,7 +153,7 @@ Git history shows planning [PR #2](https://github.com/LizaFridman/Finance/pull/2
 
 ## Next action and blockers
 
-Run the prepared two-PC rehearsal and record sanitized keyboard and recovery results. Keep production deployment on hold.
+Record two-PC results. Qualify a maintained encrypted build and resolve distribution obligations before deployment.
 
 ## History
 
@@ -240,3 +244,4 @@ Run the prepared two-PC rehearsal and record sanitized keyboard and recovery res
 - 2026-12-19. Journal protection is persisted before SQL commit. Forced a deferred constraint failure at commit and verified rollback, editable draft recovery and single retry. Focused posting tests passed 4/4 with the working-tree storage changes.
 - 2026-12-19. Completed the requested safeguards and verified recovery against divergent and older related checkpoints. Next check is independent Windows recovery. No production release.
 - 2026-12-20. Extended recovery verification at user request with isolated rehearsal mode and a reproducible kit so a second PC can test loss of the source profile without touching real records. No release or manual pass claimed.
+- 2026-12-20. Extended Windows acceptance at user request to verify support and notices, document patch handling and maintain a readable manual with current capabilities, gaps and troubleshooting. Deployment remains blocked by unsupported native encryption. Future releases require manual review and package parity.

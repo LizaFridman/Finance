@@ -1,5 +1,7 @@
 # Household Finance · Windows preview
 
+**Read the [Windows user manual](USER-MANUAL.txt) first.** Use fictional data only. Every new Windows package includes USER-MANUAL.txt beside Household.exe.
+
 Launch **artifacts/Windows/Household.exe** on Windows x64 after publishing. Keep its neighbouring files together. No SDK is needed to run the self-contained package. The app does not contact banks or sync data.
 
 **Practice.** Review fictional mixed Hebrew/English purchases. Use Alt+S for shared, Alt+P for personal, Alt+C to clear. A private practice checkpoint persists under the current Windows profile in LocalAppData/HouseholdFinance/Practice. Windows user protection wraps its synthetic database key. Anyone using the same Windows login can reopen practice.
@@ -51,6 +53,7 @@ dotnet restore --locked-mode
 dotnet build -c Release --no-restore
 dotnet test -c Release --no-build
 dotnet publish Desktop -c Release --no-restore -o artifacts/Windows
+./Verify-Publish.ps1 -Directory artifacts/Windows
 $check = Start-Process -FilePath "$PWD/artifacts/Windows/Household.exe" -ArgumentList '--self-check' -WindowStyle Hidden -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw 'Window self-check failed' }
 ```
@@ -65,4 +68,4 @@ Follow the [keyboard and recovery guide](Rehearsal/GUIDE.md). Transfer Recovery-
 
 ## Limits
 
-This is a preview. Only the current Hebrew card and UTF-8 HTML bank formats have been compared to available exports. Statement files stay in memory during preview. The ledger is a local preview. Settlement, budgeting, historical migration, network sync and mobile are pending. Do not use it to agree real payments. The bundled unofficial SQLCipher native build is under evaluation. Review its upstream support, licence notices and patch policy before any production deployment.
+This is a preview. Only the current Hebrew card and UTF-8 HTML bank formats have been compared to available exports. Statement files stay in memory during preview. The ledger is a local preview. Settlement, budgeting, historical migration, network sync and mobile are pending. Do not use it to agree real payments. The SQLCipher package is deprecated and unsupported. See the [dependency review and patch procedure](../docs/development/WINDOWS-DEPENDENCIES.md). Keep ThirdPartyNotices, SQLCipher-LICENSE.txt and USER-MANUAL.txt with the application.
