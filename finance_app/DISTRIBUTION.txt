@@ -1,0 +1,36 @@
+HOUSEHOLD FINANCE  |  WINDOWS x64 PREVIEW
+Distribution and servicing information  •  21 December 2026
+
+This build is for private rehearsal with fictional data. Keep it under your
+control. No approval has been recorded for supplying the application to
+another person, posting it publicly or using it with real statements.
+Copying the kit to your second test computer does not require sharing your
+Windows profile, passphrase or source statements.
+
+Use the complete application folder. Keep these files with Household.exe.
+
+  USER-MANUAL.txt                 Instructions and troubleshooting
+  DISTRIBUTION.txt                This notice
+  SQLCipher-LICENSE.txt           SQLCipher Community terms and attribution
+  ThirdPartyNotices/COMPONENTS.txt   Components, licenses and source links
+  ThirdPartyNotices/              Supporting licenses and runtime notices
+
+The original licenses continue to govern third-party components. This
+notice does not change their terms or grant a license to the application.
+The app includes Microsoft runtime components subject to separate terms.
+See the inventory for the affected files and these official references.
+
+  https://dotnet.microsoft.com/en-us/dotnet_library_license.htm
+  https://learn.microsoft.com/en-us/legal/windows-sdk/license
+
+Keep the code, notices and licenses together. Do not present this application
+as endorsed by Microsoft, Zetetic or any other component supplier.
+
+UPDATES
+
+This application does not install updates automatically. A published fix for
+.NET, SQLCipher or OpenSSL requires a new complete application build. Follow
+the manual before changing builds. Preserve your previous application and
+verified backup. Never obtain an individual DLL from an unofficial source.
+If an applicable security issue is reported, stop using the affected build
+until a checked replacement is available.

@@ -56,6 +56,7 @@ dotnet build -c Release --no-restore
 dotnet test -c Release --no-build
 dotnet publish Desktop -c Release --no-restore -o artifacts/Windows-Community
 ./Verify-Publish.ps1 -Directory artifacts/Windows-Community
+./Test-PublishPolicy.ps1 -Directory artifacts/Windows-Community
 $check = Start-Process -FilePath "$PWD/artifacts/Windows-Community/Household.exe" -ArgumentList '--self-check' -WindowStyle Hidden -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw 'Window self-check failed' }
 ```
@@ -70,4 +71,4 @@ Follow the [keyboard and recovery guide](Rehearsal/GUIDE.md). Transfer Recovery-
 
 ## Limits
 
-This is a preview. Only the current Hebrew card and UTF-8 HTML bank formats have been compared to available exports. Statement files stay in memory during preview. The ledger is a local preview. Settlement, budgeting, historical migration, network sync and mobile are pending. Do not use it to agree real payments. This preview uses a project-built SQLCipher Community library. Repeat the two-PC checks for this build before deployment. See the [dependency review and patch procedure](../docs/development/WINDOWS-DEPENDENCIES.md). Keep ThirdPartyNotices, SQLCipher-LICENSE.txt and USER-MANUAL.txt with the application.
+This is a preview. Only the current Hebrew card and UTF-8 HTML bank formats have been compared to available exports. Statement files stay in memory during preview. The ledger is a local preview. Settlement, budgeting, historical migration, network sync and mobile are pending. Do not use it to agree real payments. This preview uses a project-built SQLCipher Community library. Repeat the two-PC checks for this build before deployment. See the [dependency review and patch procedure](../docs/development/WINDOWS-DEPENDENCIES.md). Keep ThirdPartyNotices, SQLCipher-LICENSE.txt, USER-MANUAL.txt and [DISTRIBUTION.txt](DISTRIBUTION.txt) with the application. Passing the package checks does not authorize distribution. See the [maintenance record](../docs/development/WINDOWS-DEPENDENCIES.md#patch-responsibility-and-review-record) before preparing any update.

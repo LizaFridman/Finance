@@ -1,4 +1,4 @@
-# Finance implementation handoff · 2026-12-20
+# Finance implementation handoff · 2026-12-21
 
 [Start here](START-HERE.md) · [Active intent](../change-registry/entries/FIN-20261010-excel-mvp-b7e2.md) · [Roadmap](IMPLEMENTATION-PLAN.md) · [Usage and build](../../finance_app/README.md)
 
@@ -30,8 +30,19 @@
 6. Separate Windows-Community publish and fresh ZIP passed Verify-Publish.ps1 (six dependencies). Extracted --self-check returned 0 with restricted PATH and invalid combined flags returned 64. A disposable copy without sqlcipher.dll failed closed with exit 2 despite a valid copy on PATH. Mixed providers rejected. Original rehearsal kit unchanged.
 7. Independent build from pinned inputs in a different directory produced the identical DLL (4D70AA2175EF23B70F3C317BF4355A8E28B31C04D193A3B5174436E74112BC23). Corrupted input was rejected before extraction. Local synthetic qualification passed. See WINDOWS-DEPENDENCIES.md and the registry for evidence. The new local candidate kit is under finance_app/artifacts/Rehearsal/9b919f7d0b0b4a0a9c80c1cddd4615c4. Do not switch the in-progress run to this kit.
 
+## Distribution and maintenance · 2026-12-21 after 7115b49
+
+1. Confirmed the self-contained publish contains all six Windows binaries listed in Microsoft's separate licensing guidance. Reviewed the .NET Library and Windows SDK redistribution conditions. No owner consent, external end-user agreement or copyright credit can be inferred from a repository name.
+
+2. Added DISTRIBUTION.txt to the Windows project and updated USER-MANUAL.txt and the rehearsal guide for the private synthetic preview. The existing kits stay unchanged. Locked restore passed. Online NuGet transitive vulnerability and deprecation checks reported no findings.
+
+3. WINDOWS-DEPENDENCIES.md now records the six binary-specific terms, required external approval evidence, current dependency review and next manual checkpoint (12 January 2027). Patch duties include advisories, both PC updates and handover. Owner acceptance and distribution decisions remain outstanding. The Release build was clean, 60 regular tests passed.
+
+4. Sol hardened Verify-Publish.ps1 and added Test-PublishPolicy.ps1. The fresh synthetic ZIP passed with six dependencies and a restricted-PATH self-check (0). Negative cases rejected missing distribution information, changed OpenSSL license, unlisted nested DLL and changed dependency graph. The separate baseline, candidate and rollback phases each passed. The verifier checks inventory and notice parity, not legal clearance.
+
 ## Resume here
 
 - [ ] Record the user’s current rehearsal results without mixing kit versions. Investigate any failures before deployment.
-- [ ] Confirm recovery and human keyboard use on two separate Windows PCs with the Community candidate, name a patch maintainer and resolve external distribution terms before deployment.
+- [ ] Confirm the patch maintainer’s acceptance and intended audience. Before any handoff to others, obtain a valid application credit and resolve the [external conditions](WINDOWS-DEPENDENCIES.md#distribution-scope-and-evidence). No external distribution or production approval recorded.
+- [ ] Confirm recovery and human keyboard use on two separate Windows PCs with the Community candidate. Keep the current kit unchanged.
 - [ ] M07 historical reconciliation follows the checks above. No live settlement, sync or mobile. Preserve legacy files, local settings, original statements and personal data. Never stage private exports, secrets, databases or build artifacts.

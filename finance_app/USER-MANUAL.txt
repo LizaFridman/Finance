@@ -1,9 +1,13 @@
 HOUSEHOLD FINANCE  |  WINDOWS PREVIEW
-User manual  •  20 December 2026  •  Windows x64
+User manual  •  21 December 2026  •  Windows x64
 
 Use fictional data only. This edition uses SQLCipher Community 4.22.0 with
 OpenSSL 3.5.10. Both are included for free. Do not agree payments or store
 personal statements. Keep this manual with the copy of the app it came with.
+
+Read DISTRIBUTION.txt beside Household.exe. Keep this preview under your
+control. No handoff to another person or public release has been approved.
+The two-PC exercise uses a copy of the same kit on your own test computers.
 
 1. GET STARTED
 
@@ -103,6 +107,14 @@ that login. They are outside ledger backups.
   It does not update itself. Production readiness has not been approved.
 
 7. TROUBLESHOOTING
+
+Missing notices or an urgent security warning
+  If DISTRIBUTION.txt, SQLCipher-LICENSE.txt or ThirdPartyNotices is absent
+  from this edition, extract the complete package into a new folder. If
+  the files are still missing, stop and report the Kit-ID to the person
+  who built the kit. An older kit has its own manual and checks. Keep
+  results separate. For a security alert, pause the affected build and
+  keep your backup. Windows Update alone cannot patch this bundled copy.
 
 After an update or if the app cannot open storage
   Keep the previous app and a verified pre-update backup on separate media.

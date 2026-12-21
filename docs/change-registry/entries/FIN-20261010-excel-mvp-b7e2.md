@@ -3,7 +3,7 @@ id: FIN-20261010-excel-mvp-b7e2
 title: Reliable Excel-first replacement
 status: in_progress
 created: 2026-10-10
-updated: 2026-12-20
+updated: 2026-12-21
 depends_on: []
 related: [FIN-20261010-registry-a4d1]
 target_version: null
@@ -111,6 +111,10 @@ Proposed but not yet accepted: self-contained .NET/WPF with encrypted SQLite, ex
 The [implementation roadmap](../../development/IMPLEMENTATION-PLAN.md) covers M00–M13, including M10A–M10C. Windows acceptance precedes mobile. Preserve the existing application and do not migrate its database.
 
 ## Implementation and evidence
+
+2026-12-21 · M01/M05 Windows preview after 7115b49. Added offline DISTRIBUTION.txt and manual and rehearsal guidance. [Patch and distribution record](../../development/WINDOWS-DEPENDENCIES.md) maps six specific Microsoft binaries, records initial checks and identifies pending owner and recipient decisions. Verify-Publish.ps1 now checks exact manifest bytes and the project, dependency and DLL inventories. No change to the ledger or native binary. No acceptance of personal duties or third-party terms inferred.
+
+Isolated SDK from finance_app. dotnet restore --locked-mode passed. dotnet package list --project Desktop --include-transitive --vulnerable --no-restore and the --deprecated equivalent reported no findings. dotnet build -c Release --no-restore --no-incremental -v:q clean. dotnet test -c Release --no-build -v:q passed 60 regular tests with 3 skipped. ./Test-SqlCipherUpgrade.ps1 ran those three phases separately and all passed. ./Rehearsal/New-Kit.ps1 produced a separate kit. ./Test-PublishPolicy.ps1 -Directory on its extracted App accepted six dependencies and rejected a missing notice, modified license, extra DLL and altered manifest. Restricted-PATH --self-check exited 0. No changes to the in-progress kit.
 
 2026-12-20 · M01/M05 after 345e8ca on master. Replaced the two deprecated packages with SQLitePCLRaw.provider.sqlcipher and core 3.0.5 plus an app-local Windows x64 build of SQLCipher Community 4.22.0 and OpenSSL 3.5.10 LTS. No schema or key policy change. The [build procedure](../../development/WINDOWS-DEPENDENCIES.md) records hash-pinned sources and ongoing project patch responsibility. No claim of vendor support or deployment clearance.
 
@@ -253,3 +257,4 @@ Record results by kit. Repeat physical recovery with the Community build, confir
 - 2026-12-20. Extended Windows acceptance at user request to verify support and notices, document patch handling and maintain a readable manual with current capabilities, gaps and troubleshooting. Deployment remains blocked by unsupported native encryption. Future releases require manual review and package parity.
 - 2026-12-20. User requested free maintained encryption qualification while the physical rehearsal runs. Extended APP2/APP8 work with source builds, package checks and isolated upgrade and rollback tests. Treat the Community build as a synthetic preview pending physical testing and project maintenance coverage.
 - 2026-12-20. Repeated Build-SqlCipher.ps1 from clean source directories with the cached hash-checked inputs. The same machine produced matching libcrypto.a and sqlcipher.dll hashes. A corrupt cached tool was rejected before extraction. Local synthetic qualification passed. Device tests and production approval remain open.
+- 2026-12-21. Extended existing Windows acceptance with distribution checks, manual guidance and patch handover duties. Owner consent, audience and valid application credit are unresolved. Private synthetic testing only. No external release.

@@ -1,6 +1,6 @@
 # Windows dependency review and patch policy
 
-Reviewed 20 December 2026 for the Windows x64 preview. **Synthetic use only.**
+Reviewed 21 December 2026 for the Windows x64 preview. **Synthetic use only.**
 This is a project build of free SQLCipher Community Edition. The upstream
 projects maintain the sources. The Finance project must build, test and
 deliver each Windows update. There is no paid support, subscription, separate
@@ -89,6 +89,34 @@ This does not establish downgrade compatibility for updated files, nor does
 it cover another physical Windows profile. Preserve the old app and verified
 pre-upgrade backup. Test on copies only and keep the previous kit isolated.
 
+## Patch responsibility and review record
+
+**Patch owner awaiting acceptance.** No named person has accepted the duty
+in the project record. The repository owner is the proposed contact. A Git
+commit, repository role or AI session does not establish personal consent.
+Until someone accepts, keep deployment on hold. The private synthetic test
+can continue on its existing kit.
+
+The maintainer owns the full path from checking upstream advisories to
+getting the tested replacement onto both PCs. The role includes the native
+toolchain and embedded libraries, managed dependencies and self-contained
+.NET runtime. If the owner becomes unavailable, stop rollout until a successor
+records acceptance and reviews any unresolved advisories. Record a handover
+here with the consenting identifier, date, outstanding work and next review.
+Keep private contact details out of Git.
+
+| Review | Evidence | Outcome |
+| --- | --- | --- |
+| 2026-12-21 | Codex checked current vendor releases and NuGet for the 7115b49 dependency set | .NET 10.0.16, OpenSSL 3.5.10 LTS, SQLCipher 4.22.0 and SQLite 3.55.0 match the reviewed lines. No NuGet vulnerability or deprecation findings. No production approval. |
+| 2027-01-12 | Next scheduled review point, after the second Tuesday updates | Pending. Check sooner on an advisory or before distribution. |
+
+This review date is a manual checkpoint. No scheduled job monitors alerts.
+On a relevant advisory, identify affected kits by their IDs and native hashes.
+Pause their use, record whether each is affected and notify affected users
+through the established private channel. Test a complete replacement with the
+procedure below. Record the new build, the outcome on each PC and any rollback
+separately. Close the issue only after both installations are accounted for.
+
 ## Maintenance procedure
 
 The project maintainer should check monthly after Microsoft's second Tuesday,
@@ -124,7 +152,34 @@ against the publish and extracted kit, then run the packaged --self-check.
 Keep the last verified backup separate. If checks fail, stop rollout and retain
 both copies. Never open upgraded data in an older application to force rollback.
 
-## Distribution review
+## Distribution scope and evidence
+
+**External distribution remains on hold.** The test kit is prepared for
+private synthetic evaluation under the operator's control. The two-PC
+exercise does not establish permission to supply a copy to someone else.
+Before a partner, distributor or other recipient gets a copy, identify the
+recipient category and review the terms that apply. Do not infer an exception
+from a shared household. No license for the Finance application itself is
+granted by the third-party notices.
+
+| Item | Evidence or remaining action |
+| --- | --- |
+| Object code and functionality | The application supplies statement import, review and recovery. Keep the runtime with the application. Exclude standalone SDK tools, static libraries and the native build workspace. |
+| Attribution | Include DISTRIBUTION.txt, USER-MANUAL.txt, SQLCipher-LICENSE.txt and ThirdPartyNotices. Preserve upstream credits and avoid endorsement claims. |
+| Windows binary terms | Verified the six named files in [COMPONENTS.txt](../../finance_app/Desktop/ThirdPartyNotices/COMPONENTS.txt) against the win-x64 publish. Check the two Microsoft licenses below for every change of platform, installer or runtime. |
+| Program copyright | Obtain the actual rights holder's approved credit. Display it in the application and its Windows metadata before distribution. The attribution of other projects cannot substitute for it. |
+| Recipient agreement | Establish the right to distribute the application and document protective terms for external users and distributors, including the Microsoft requirements. Obtain affirmative agreement before delivery. Keep terms revision and acceptance evidence privately. A notice file or app launch alone does not record agreement. |
+| Distributor obligations | The distributing party must assess and accept the applicable defense and indemnity provisions, review export restrictions for the destination, end use and end user, and check branding and license compatibility. Escalate uncertain interpretations to qualified counsel. |
+| Decision record | Record the authorized scope, approver, terms revision, build and date in the registry without personal recipient details. No such approval is recorded here. |
+
+For a fresh publish run ./Verify-Publish.ps1 followed by
+./Test-PublishPolicy.ps1 with -Directory pointing to the application folder.
+Repeat verification on the extracted transfer ZIP. Review changes to
+Household.deps.json, DLL paths, versions and inventory before revising the
+pinned manifest hash. File names and a manifest digest cannot authenticate
+all the DLL contents. Keep package approval and legal review separate.
+
+## Source terms
 
 The package includes the [tagged SQLCipher grant](https://github.com/sqlcipher/sqlcipher/blob/v4.22.0/LICENSE.md)
 in SQLCipher-LICENSE.txt and the component index, license texts and runtime
