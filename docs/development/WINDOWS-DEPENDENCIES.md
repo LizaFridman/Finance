@@ -91,11 +91,23 @@ pre-upgrade backup. Test on copies only and keep the previous kit isolated.
 
 ## Patch responsibility and review record
 
-**Patch owner awaiting acceptance.** No named person has accepted the duty
-in the project record. The repository owner is the proposed contact. A Git
-commit, repository role or AI session does not establish personal consent.
-Until someone accepts, keep deployment on hold. The private synthetic test
-can continue on its existing kit.
+**Owner accepted on 22 December 2026.** The repository owner retains patch
+responsibility and installation decisions. Codex can investigate and report
+findings. Ask the owner before changing anything. With approval, prepare and
+test a candidate on synthetic copies. Present the results and risks, then
+obtain separate approval before installing it on either PC.
+
+**Scheduling deferred.** Once the first phase is ready for real data, report
+the readiness evidence and ask the owner again before enabling monthly
+read-only checks. No automation is active. No daily monitoring is planned.
+Checks must not edit files, install updates or open financial data. Report
+unavailable sources and proposed actions to the owner.
+
+Before an approved upgrade, retain the previous application and a verified
+pre-update backup. Confirm restore on an isolated copy and compare balances,
+decisions and evidence. Stop on any mismatch or failed verification. Keep
+both copies, preserve newer entries separately and seek approval before
+recovery. Never replace live records as part of an automatic rollback.
 
 The maintainer owns the full path from checking upstream advisories to
 getting the tested replacement onto both PCs. The role includes the native
@@ -108,7 +120,7 @@ Keep private contact details out of Git.
 | Review | Evidence | Outcome |
 | --- | --- | --- |
 | 2026-12-21 | Codex checked current vendor releases and NuGet for the 7115b49 dependency set | .NET 10.0.16, OpenSSL 3.5.10 LTS, SQLCipher 4.22.0 and SQLite 3.55.0 match the reviewed lines. No NuGet vulnerability or deprecation findings. No production approval. |
-| 2027-01-12 | Next scheduled review point, after the second Tuesday updates | Pending. Check sooner on an advisory or before distribution. |
+| 2027-01-12 | Manual review checkpoint only | Pending. Check sooner on an advisory or before distribution. |
 
 This review date is a manual checkpoint. No scheduled job monitors alerts.
 On a relevant advisory, identify affected kits by their IDs and native hashes.
@@ -119,7 +131,8 @@ separately. Close the issue only after both installations are accounted for.
 
 ## Maintenance procedure
 
-The project maintainer should check monthly after Microsoft's second Tuesday,
+The proposed monthly cadence after approval is just after Microsoft's second Tuesday.
+Until then, review manually
 before any distribution, and immediately on a relevant advisory. This is a
 manual procedure. No background service or vendor patch commitment exists.
 Record date, reviewer, versions, sources and disposition in the active registry.
@@ -154,7 +167,7 @@ both copies. Never open upgraded data in an older application to force rollback.
 
 ## Distribution scope and evidence
 
-**External distribution remains on hold.** The test kit is prepared for
+**Private local use only, confirmed 22 December 2026.** Distribution is outside the current scope. The recipient and program credit checks below are deferred unless the user changes that scope. The test kit is prepared for
 private synthetic evaluation under the operator's control. The two-PC
 exercise does not establish permission to supply a copy to someone else.
 Before a partner, distributor or other recipient gets a copy, identify the

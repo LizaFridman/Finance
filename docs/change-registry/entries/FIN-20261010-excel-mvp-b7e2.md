@@ -3,7 +3,7 @@ id: FIN-20261010-excel-mvp-b7e2
 title: Reliable Excel-first replacement
 status: in_progress
 created: 2026-10-10
-updated: 2026-12-21
+updated: 2026-12-22
 depends_on: []
 related: [FIN-20261010-registry-a4d1]
 target_version: null
@@ -112,6 +112,8 @@ The [implementation roadmap](../../development/IMPLEMENTATION-PLAN.md) covers M0
 
 ## Implementation and evidence
 
+2026-12-22 · Documentation and APP10 after f4a453b. Local-only use and owner responsibility confirmed. Codex assists under separate change and installation approvals. No scheduling, installation, data or schema change. From finance_app with isolated SDK, dotnet restore --locked-mode, dotnet build -c Release --no-restore --no-incremental -v:q and dotnet test -c Release --no-build -v:q passed with zero build warnings/errors and 60 regular tests. ./Test-SqlCipherUpgrade.ps1 separately passed all three opt-in phases. Fresh dotnet publish Desktop -c Release --no-restore to a separate ignored folder passed Test-PublishPolicy.ps1 including the manual, notice and four negative fixtures. Restricted-PATH --self-check returned 0. Human two-PC results remain open.
+
 2026-12-21 · M01/M05 Windows preview after 7115b49. Added offline DISTRIBUTION.txt and manual and rehearsal guidance. [Patch and distribution record](../../development/WINDOWS-DEPENDENCIES.md) maps six specific Microsoft binaries, records initial checks and identifies pending owner and recipient decisions. Verify-Publish.ps1 now checks exact manifest bytes and the project, dependency and DLL inventories. No change to the ledger or native binary. No acceptance of personal duties or third-party terms inferred.
 
 Isolated SDK from finance_app. dotnet restore --locked-mode passed. dotnet package list --project Desktop --include-transitive --vulnerable --no-restore and the --deprecated equivalent reported no findings. dotnet build -c Release --no-restore --no-incremental -v:q clean. dotnet test -c Release --no-build -v:q passed 60 regular tests with 3 skipped. ./Test-SqlCipherUpgrade.ps1 ran those three phases separately and all passed. ./Rehearsal/New-Kit.ps1 produced a separate kit. ./Test-PublishPolicy.ps1 -Directory on its extracted App accepted six dependencies and rejected a missing notice, modified license, extra DLL and altered manifest. Restricted-PATH --self-check exited 0. No changes to the in-progress kit.
@@ -163,7 +165,7 @@ Git history shows planning [PR #2](https://github.com/LizaFridman/Finance/pull/2
 
 ## Next action and blockers
 
-Record results by kit. Repeat physical recovery with the Community build, confirm patch ownership and review external distribution obligations before deployment.
+Record results by kit. Verify physical recovery with the Community build. When the first phase is ready for real data, ask the owner before enabling monthly read-only checks.
 
 ## History
 
@@ -258,3 +260,5 @@ Record results by kit. Repeat physical recovery with the Community build, confir
 - 2026-12-20. User requested free maintained encryption qualification while the physical rehearsal runs. Extended APP2/APP8 work with source builds, package checks and isolated upgrade and rollback tests. Treat the Community build as a synthetic preview pending physical testing and project maintenance coverage.
 - 2026-12-20. Repeated Build-SqlCipher.ps1 from clean source directories with the cached hash-checked inputs. The same machine produced matching libcrypto.a and sqlcipher.dll hashes. A corrupt cached tool was rejected before extraction. Local synthetic qualification passed. Device tests and production approval remain open.
 - 2026-12-21. Extended existing Windows acceptance with distribution checks, manual guidance and patch handover duties. Owner consent, audience and valid application credit are unresolved. Private synthetic testing only. No external release.
+- 2026-12-22. User confirmed private local use only. Distribution and related credit decisions are deferred. Updated the manual, notice, roadmap and handoff locally. No change to executable behavior or existing rehearsal kits.
+- 2026-12-22. Owner accepted maintenance responsibility and approved APP10, documentation, synthetic verification and push. Monthly monitoring is deferred pending real-data readiness and fresh owner approval. No daily checks. Preserve a verified backup and prior app before approved installation.

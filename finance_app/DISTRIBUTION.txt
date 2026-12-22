@@ -1,9 +1,8 @@
 HOUSEHOLD FINANCE  |  WINDOWS x64 PREVIEW
-Distribution and servicing information  •  21 December 2026
+Distribution and servicing information  •  22 December 2026
 
-This build is for private rehearsal with fictional data. Keep it under your
-control. No approval has been recorded for supplying the application to
-another person, posting it publicly or using it with real statements.
+Private local use only. Use fictional data for rehearsal on your own PCs.
+Do not give copies to others or publish this preview.
 Copying the kit to your second test computer does not require sharing your
 Windows profile, passphrase or source statements.
 

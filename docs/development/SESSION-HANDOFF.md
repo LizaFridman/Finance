@@ -1,4 +1,4 @@
-# Finance implementation handoff · 2026-12-21
+# Finance implementation handoff · 2026-12-22
 
 [Start here](START-HERE.md) · [Active intent](../change-registry/entries/FIN-20261010-excel-mvp-b7e2.md) · [Roadmap](IMPLEMENTATION-PLAN.md) · [Usage and build](../../finance_app/README.md)
 
@@ -36,13 +36,19 @@
 
 2. Added DISTRIBUTION.txt to the Windows project and updated USER-MANUAL.txt and the rehearsal guide for the private synthetic preview. The existing kits stay unchanged. Locked restore passed. Online NuGet transitive vulnerability and deprecation checks reported no findings.
 
-3. WINDOWS-DEPENDENCIES.md now records the six binary-specific terms, required external approval evidence, current dependency review and next manual checkpoint (12 January 2027). Patch duties include advisories, both PC updates and handover. Owner acceptance and distribution decisions remain outstanding. The Release build was clean, 60 regular tests passed.
+3. WINDOWS-DEPENDENCIES.md now records the six binary-specific terms, required external approval evidence, current dependency review and next manual checkpoint (12 January 2027). Patch duties include advisories, both PC updates and handover. Patch owner acceptance was outstanding at that checkpoint. The Release build was clean, 60 regular tests passed.
 
 4. Sol hardened Verify-Publish.ps1 and added Test-PublishPolicy.ps1. The fresh synthetic ZIP passed with six dependencies and a restricted-PATH self-check (0). Negative cases rejected missing distribution information, changed OpenSSL license, unlisted nested DLL and changed dependency graph. The separate baseline, candidate and rollback phases each passed. The verifier checks inventory and notice parity, not legal clearance.
+
+## Local maintenance update · 2026-12-22
+
+The owner approved the documentation changes, tests and repository push only. No scheduler, installation or live data changes. Release build clean. All 60 regular tests and three isolated compatibility phases passed. A separate local publish matched the updated manual and notice, rejected four altered fixtures and passed the hidden self-check. The existing rehearsal kits remain unchanged.
 
 ## Resume here
 
 - [ ] Record the user’s current rehearsal results without mixing kit versions. Investigate any failures before deployment.
-- [ ] Confirm the patch maintainer’s acceptance and intended audience. Before any handoff to others, obtain a valid application credit and resolve the [external conditions](WINDOWS-DEPENDENCIES.md#distribution-scope-and-evidence). No external distribution or production approval recorded.
+- [x] 2026-12-22. User confirmed local use only. Updated the manual and notice locally. Defer distribution and copyright credit decisions unless scope changes.
+- [x] 2026-12-22. The owner accepts maintenance responsibility. Codex assists with technical maintenance. No recurring schedule is enabled and no daily monitoring is planned. Once the first phase is ready for real data, ask the owner again before enabling monthly read-only checks. Obtain owner approval before changes and separately before installation. No automatic changes or installation.
+- [ ] Complete synthetic qualification before considering real data. Keep the previous app and verified pre-update backup. Test restoration on copies and preserve originals. The prior 12 January checkpoint is not a recurring schedule.
 - [ ] Confirm recovery and human keyboard use on two separate Windows PCs with the Community candidate. Keep the current kit unchanged.
 - [ ] M07 historical reconciliation follows the checks above. No live settlement, sync or mobile. Preserve legacy files, local settings, original statements and personal data. Never stage private exports, secrets, databases or build artifacts.

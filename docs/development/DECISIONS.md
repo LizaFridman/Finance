@@ -87,6 +87,10 @@ PDF/OCR/XML adapters; automatic bank connections; AI suggestions; net-worth dash
 
 ## Decision history
 
+- 2026-12-22. The owner accepted patch responsibility with Codex assistance. Require approval before changes and again before installation. Preserve a verified backup and the prior build. Ask again about monthly read-only checks only when the first phase is ready for real data. No schedule is active.
+
+- 2026-12-22. The user wants private local use only for now. Keep the two-PC rehearsal local. Revisit recipient terms and application copyright credit only if the user requests distribution.
+
 - 2026-12-19. Windows preview uses a separate ledger passphrase and full encrypted local snapshot per post. Automatic removal applies only to verified Inbox copies after successful backup. Retention schedule and production dependency support remain open.
 
 - 2026-12-19. The desktop review milestone uses a separate Windows-user-protected checkpoint with anonymous source slots and content fingerprints. This engineering choice preserves review progress and date coverage without copying statement rows into the live database. Use exact file identity to resume, require confirmation for cross-file links, and count confirmed inclusive ranges only. The checkpoint is local to one Windows user and does not replace the planned encrypted backups.

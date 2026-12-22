@@ -24,3 +24,4 @@ Edit only via finance-reflect. Format: `- ID: rule — why`. No personal amounts
 - APP7: Verify current official Israeli rules when implementing features that depend on law or regulation — do not rely on stale assumptions.
 - APP8: Preserve record integrity through stable identities, audited changes, tested migrations, recovery and financial regression checks — routine fixes must not damage existing entries.
 - APP9: Keep implementation changes narrowly scoped and improve relevant extension boundaries when touched — maintainability must not become unrelated refactoring.
+- APP10: Keep maintenance checks read-only, get owner approval before changes and separately before installation, and preserve the previous build and a verified backup — protect data and enable rollback.
