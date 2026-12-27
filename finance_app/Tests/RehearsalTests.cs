@@ -6,6 +6,23 @@ using Xunit;
 public sealed class RehearsalTests
 {
     [Fact]
+    public void KitLaunchAndRestartStaySeparateFromOtherKitsAndProfiles()
+    {
+        string local = Path.GetTempPath();
+        string id = Guid.NewGuid().ToString("N");
+        var kit = DesktopProfile.Local(local, false, id);
+        Assert.True(kit.IsRehearsal);
+        Assert.Contains(id, kit.Title("Ledger"));
+        Assert.Equal(kit, DesktopProfile.Local(local, true, id));
+        Assert.Equal(Path.Combine(local, "HouseholdFinanceKits", id), kit.Root);
+        Assert.NotEqual(kit.Root, DesktopProfile.Local(local, true, Guid.NewGuid().ToString("N")).Root);
+        Assert.NotEqual(kit.Root, DesktopProfile.Local(local, false).Root);
+        Assert.NotEqual(kit.Root, DesktopProfile.Local(local, true).Root);
+        foreach (var invalid in new[] { "", "../HouseholdFinance", Guid.Empty.ToString("N"), id + " " })
+            Assert.Throws<InvalidOperationException>(() => DesktopProfile.Local(local, false, invalid));
+    }
+
+    [Fact]
     public void KitBackupAloneRecoversAllThreeDecisionsAndTheOriginal()
     {
         var root=Directory.CreateTempSubdirectory();
@@ -35,7 +52,16 @@ public sealed class RehearsalTests
             a.Delete(true);
             var b=root.CreateSubdirectory("B");
             string target=Path.Combine(b.FullName,"Ledger");
-            LedgerStore.Restore(backup,target,pass);
+            var expected = new BackupSummary(1, 3, 3, 3, first, first.AddDays(4));
+            Assert.Equal(expected, LedgerStore.VerifyBackup(backup, pass));
+            Assert.False(LedgerStore.Exists(target));
+            Assert.True(LedgerStore.RestoreIfConfirmed(backup, target, pass, summary =>
+            {
+                Assert.Equal(expected, summary);
+                // The transfer drive can disappear once the entire snapshot is checked.
+                Directory.Move(backup, backup + "-offline");
+                return true;
+            }));
             using var recovered=LedgerStore.Open(target,pass);
             var review=recovered.RestorePostedReview(Path.Combine(b.FullName,"Review"));
             var file=Assert.Single(review.Files);
@@ -46,10 +72,28 @@ public sealed class RehearsalTests
             var lines=recovered.Lines().OrderBy(x=>x.Date).ToArray();
             Assert.Equal(choices,lines.Select(x=>x.Choice));
             Assert.All(lines,x=>Assert.Equal(1,x.EvidenceCount));
+            for (int i = 0; i < lines.Length; i++)
+            {
+                var details = recovered.Details(lines[i].Movement);
+                Assert.Equal(new PostedEvidence(keys[i], first, first.AddDays(29)), Assert.Single(details.Evidence));
+                Assert.Equal(i + 2, keys[i].Row);
+                Assert.Equal(choices[i], Assert.Single(details.Decisions).Choice);
+            }
             var archive=LedgerPosting.Preview(recovered,digest);
             Assert.Equal(digest,archive.Preview.Digest(1));
             Assert.Equal(new[]{"מכולת Demo","Book ספר","החזר Demo"},
                 archive.Preview.Rows.OrderBy(x=>x.Entry.Date).Select(x=>x.Entry.Description));
+
+            var damaged = backup + "-offline";
+            var originalFile = Assert.Single(Directory.GetFiles(Path.Combine(damaged, "archives")));
+            File.WriteAllBytes(originalFile, [0]);
+            Assert.Throws<InvalidDataException>(() => LedgerStore.VerifyBackup(damaged, pass));
+            var unused = Path.Combine(b.FullName, "unused");
+            Assert.Throws<InvalidDataException>(() => LedgerStore.RestoreIfConfirmed(damaged, unused, pass,
+                _ => throw new InvalidOperationException("Damaged backup reached confirmation.")));
+            Assert.False(Directory.Exists(unused));
+            Assert.Empty(b.GetDirectories("*.partial"));
+            Assert.Equal(3, recovered.Lines().Count);
         }
         finally { root.Delete(true); }
     }

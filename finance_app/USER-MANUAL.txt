@@ -1,5 +1,5 @@
 HOUSEHOLD FINANCE  |  WINDOWS PREVIEW
-User manual  •  22 December 2026  •  Windows x64
+User manual  •  27 December 2026  •  Windows x64
 
 Use fictional data only. This edition uses SQLCipher Community 4.22.0 with
 OpenSSL 3.5.10. Both are included for free. Do not agree payments or store
@@ -13,8 +13,9 @@ beside Household.exe for update instructions and third-party notices.
 
 Extract the complete package before opening it. Keep all files together.
 For the two-PC test, run Start rehearsal.cmd. Check that each window title
-begins with REHEARSAL. Stop if it does not. Follow READ-ME.txt in the kit
-and record results in RESULTS.txt. Use only PC-A-only.xls on the first PC.
+begins with REHEARSAL and shows the ID from Kit-ID.txt. Stop if either
+check fails. Follow READ-ME.txt and record results in RESULTS.txt.
+Use only PC-A-only.xls on the first PC.
 
 If you already started the two-PC rehearsal, finish with the same Kit-ID on
 both PCs. Changing versions mid-test would make the results hard to interpret.
@@ -23,7 +24,10 @@ in a local test. Recovery on a separate PC still needs checking.
 For a later test, use fresh Windows test logins and extract a complete new kit
 on each PC. Never copy individual program files over an older installation.
 
-Opening Household.exe directly starts the ordinary profile. The app opens
+In this kit, even a direct launch of App\Household.exe uses the kit's
+rehearsal profile. A missing or mismatched Kit-ID.txt stops startup.
+Extract the full kit again if this happens. Older kits and standalone
+builds can open the ordinary profile when launched directly. The app opens
 in Practice with fictional purchases. Choose a row and press Alt+S for
 Shared, Alt+P for Personal or Alt+C to clear. Practice remembers your choices
 under this Windows login. Its example partner share is for practice only.
@@ -35,6 +39,7 @@ under this Windows login. Its example partner share is for practice only.
 • Search Hebrew or English text, review overlapping exports, record decisions
   and check date coverage separately for each source.
 • Save reviewed statements and encrypted originals to a local ledger.
+  Inspect posted decisions and trace a saved row to its statement evidence.
   Back up, restore and reopen posted reviews under a fresh Windows login.
 
 MAINTENANCE AND APPROVAL
@@ -59,8 +64,8 @@ in the Inbox are ordinary unencrypted files.
 
 Press Alt+R for Review. Choose a source such as Bank 1. Reuse it for the
 same account and choose another slot for a different account. Enter the
-actual statement start and end dates and confirm. Leave both blank if
-unknown. You can review now and supply the dates before posting.
+actual statement start and end dates as day/month/year and confirm. Leave
+both blank if unknown. You can review now and supply the dates before posting.
 
 Select a row or use Ctrl or Shift to select several. In Review, Alt+S marks
 Shared, Alt+P Personal, Alt+E Excluded and Alt+U returns rows to pending.
@@ -86,27 +91,55 @@ include credentials or government IDs. Screening can miss sensitive text.
 The app saves an encrypted original and creates a full local backup. Only
 then can it remove the matching Inbox copy. External originals remain.
 
-Press Alt+L from the main window to open Ledger. Unlock it and choose Open
-archived review to inspect the original. To correct dates or classifications,
-review the change and save to the ledger again. A local edit alone does
-not update the posted ledger.
+Press Alt+L from the main window to open Ledger. Unlock it, select a row
+and press Alt+H for Row history. The top table lists linked statements,
+source rows and posted coverage. Each link is evidence for the same movement.
+The lower table shows posted decisions in order, with times in UTC.
+Local review edits appear here only after you post them to the ledger.
+Select an evidence row and press Alt+A to inspect that row in the archived
+statement. This view is read-only and shows the local review choices.
+Press Esc to return to Ledger.
 
-Use Create encrypted backup to save a complete copy on a separate private
-drive. Keep the entire ledger-backup-* folder. Local snapshots accumulate
-and cannot protect against loss of this PC. Monitor free space.
+To correct dates or classifications, use Open archived review from the
+main Ledger screen. Review the change and save to the ledger again.
+A local edit alone does not update the posted ledger.
+
+Use Create encrypted backup (Alt+B) to save a complete copy on a separate
+private drive. Keep the entire ledger-backup-* folder named in the success
+message. Local snapshots accumulate and cannot protect against loss of
+this PC. Monitor free space.
+
+To check a backup without restoring it, close Ledger and reopen it with
+Alt+L from the main window. Before unlocking, enter the backup password in
+the first field, press Alt+V and select the ledger-backup-* folder itself.
+Verification needs space for a temporary copy. It checks the ledger and
+every linked archive, then shows the following details.
+
+• The statement count covers archived exports. A movement can have
+  evidence rows in several statements. Posted decisions include the
+  first classification and each subsequent change to that classification.
+• Activity dates run from the earliest to the latest posted movement.
+  They do not establish complete statement coverage.
+
+Verification cannot tell you whether this is the latest backup or whether
+it belongs to this rehearsal. Keep backups from different runs separate.
+Always check the folder and summary before restoring.
 
 5. RESTORE ON ANOTHER PC
 
 Use a fresh profile in the same mode. Open Ledger before starting reviews.
-Enter the backup passphrase, choose Restore backup and select the individual
-ledger-backup-* folder. The destination must be empty. After verification,
-unlock and compare the rows, decisions, coverage and archived text. Restart
+Enter the backup passphrase, press Alt+R and select the ledger-backup-*
+folder. Restore checks the copy again before asking for confirmation.
+Choose No to cancel. Choose Yes only if the summary matches the backup
+you intended. The destination must be empty. Enter the password again to
+unlock and compare rows, decisions, coverage and archived text. Restart
 without the transfer drive and check again. Keep the original backup.
 
-The ordinary profile is under %LOCALAPPDATA%\HouseholdFinance and rehearsal
-uses %LOCALAPPDATA%\HouseholdFinanceRehearsal. Anyone with the same Windows
-login can access its local reviews. Practice and unposted drafts stay with
-that login. They are outside ledger backups.
+The ordinary profile is under %LOCALAPPDATA%\HouseholdFinance. Each new kit
+uses %LOCALAPPDATA%\HouseholdFinanceKits followed by its full Kit-ID.
+Older rehearsal profiles stay in HouseholdFinanceRehearsal.
+Anyone with the same Windows login can access its local reviews. Practice
+and unposted drafts stay with that login. They are outside ledger backups.
 
 6. MISSING CAPABILITIES
 
@@ -151,8 +184,10 @@ Backup failed or Inbox copy still present
   space and folder access, close programs using the file, then retry the
   same unchanged statement. Never remove the only copy to clear an error.
 
-Restore fails or ledger will not unlock
-  Check mode, passphrase, complete backup folder and destination. Never
+Verify or restore fails, or the ledger will not unlock
+  Select a complete backup folder. Working ledger folders and unfinished
+  database files with journals are rejected. Check mode, passphrase, free
+  space and destination. Preserve all files if a check fails. Never
   empty an existing ledger to force a restore. Try a fresh test profile
   and another verified backup. Keep damaged files separate.
 

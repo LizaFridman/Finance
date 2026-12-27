@@ -1,4 +1,4 @@
-# Finance implementation handoff · 2026-12-22
+# Finance implementation handoff · 2026-12-27
 
 [Start here](START-HERE.md) · [Active intent](../change-registry/entries/FIN-20261010-excel-mvp-b7e2.md) · [Roadmap](IMPLEMENTATION-PLAN.md) · [Usage and build](../../finance_app/README.md)
 
@@ -8,7 +8,17 @@
 
 ## Current Windows preview
 
-**Synthetic data only.** The user is running the existing two-PC rehearsal. Keep both PCs on the same Kit-ID for that run. Do not replace files, reset a profile or infer manual success. Record results by Kit-ID. The Community candidate requires its own run on fresh test profiles.
+**Synthetic data only.** The user wants the latest preview for the upcoming rehearsal. Use the 27 December kit below for a new run. Do not mix versions within a run, replace older files, reset profiles or infer manual success. Record results by Kit-ID.
+
+### Latest rehearsal kit · 2026-12-27
+
+- From the working tree after c1b5575, use `finance_app/artifacts/Rehearsal/e48209a62de14fd7a9c17871ae9f8825/` on PC A for a new run. Read Kit/READ-ME.txt, run Kit/Start rehearsal.cmd and open PC-A-only.xls from the parent folder. PC B gets Recovery-kit.zip and the complete synthetic backup directory only. Check the [registry](../change-registry/entries/FIN-20261010-excel-mvp-b7e2.md) for the ZIP hash. These ignored local builds do not travel through Git.
+- M01. Desktop startup and New-Kit.ps1 bind the rehearsal to its full ID, check Kit-ID.txt and isolate all kit launches under %LOCALAPPDATA%/HouseholdFinanceKits/<Kit-ID>. Results have the ID prefilled. Older kits are unchanged. Use fresh test logins.
+- M05/M06. Ledger Alt+H shows committed evidence, posted periods and decision history. Alt+A from that dialog opens the matching archived row read-only with local review choices. Check A5 and B3. No schema change. The manual, guide and result sheet are current for this kit.
+- M05. Before unlocking, use Alt+V on PC A to verify the finished backup. On PC B use Alt+R, check the counts and activity dates, cancel once, then repeat and approve. Verification needs room for a temporary copy. It does not identify the kit or the most recent backup. The earlier c26d25316c8044d28b47a9f95f95af58 kit lacks these checks and is unchanged.
+- Clean Release build, 64 regular tests, three separate upgrade/rollback phases, extracted package checks including manual parity, and hidden WPF checks passed. A wrong kit ID was rejected. A subsequent ordinary `dotnet build Desktop -c Release --no-restore -v:q` and standalone `--self-check` also passed. Physical recovery, Hebrew display and human keyboard checks remain open. No installation, release or change to real data.
+
+### Earlier work
 
 - [User manual](../../finance_app/USER-MANUAL.txt) covers supported and missing capabilities and troubleshooting. Keep it current with each user-visible change and check package parity.
 - [Build and patch procedure](WINDOWS-DEPENDENCIES.md) covers PowerShell 7, Git for Windows, the pinned SDK and native prerequisites. Run Build-SqlCipher.ps1 before a clean build. Publish into a fresh folder. Use Verify-Publish.ps1 and the package self-check.
@@ -28,7 +38,7 @@
 5. ./Test-SqlCipherUpgrade.ps1 passed all three phases. Initial comparison caught CRLF vs LF from Git archive. Both test processes now get the identical synthetic file and still compare exact bytes. Candidate opened a legacy copy, restored the old backup, changed a decision, reposted and restored a new backup. Practice state persisted. Old build restored the untouched pre-upgrade backup. Original hashes matched.
 
 6. Separate Windows-Community publish and fresh ZIP passed Verify-Publish.ps1 (six dependencies). Extracted --self-check returned 0 with restricted PATH and invalid combined flags returned 64. A disposable copy without sqlcipher.dll failed closed with exit 2 despite a valid copy on PATH. Mixed providers rejected. Original rehearsal kit unchanged.
-7. Independent build from pinned inputs in a different directory produced the identical DLL (4D70AA2175EF23B70F3C317BF4355A8E28B31C04D193A3B5174436E74112BC23). Corrupted input was rejected before extraction. Local synthetic qualification passed. See WINDOWS-DEPENDENCIES.md and the registry for evidence. The new local candidate kit is under finance_app/artifacts/Rehearsal/9b919f7d0b0b4a0a9c80c1cddd4615c4. Do not switch the in-progress run to this kit.
+7. Independent build from pinned inputs in a different directory produced the identical DLL (4D70AA2175EF23B70F3C317BF4355A8E28B31C04D193A3B5174436E74112BC23). Corrupted input was rejected before extraction. Local synthetic qualification passed. See WINDOWS-DEPENDENCIES.md and the registry for evidence. The earlier Community kit under finance_app/artifacts/Rehearsal/9b919f7d0b0b4a0a9c80c1cddd4615c4 remains available for its own historical run.
 
 ## Distribution and maintenance · 2026-12-21 after 7115b49
 
@@ -46,7 +56,7 @@ The owner approved the documentation changes, tests and repository push only. No
 
 ## Resume here
 
-- [ ] Record the user’s current rehearsal results without mixing kit versions. Investigate any failures before deployment.
+- [ ] Record A1–A5, B1–B4 and K on separate PCs for the latest kit above. Keep any earlier results separate. Investigate failures before deployment.
 - [x] 2026-12-22. User confirmed local use only. Updated the manual and notice locally. Defer distribution and copyright credit decisions unless scope changes.
 - [x] 2026-12-22. The owner accepts maintenance responsibility. Codex assists with technical maintenance. No recurring schedule is enabled and no daily monitoring is planned. Once the first phase is ready for real data, ask the owner again before enabling monthly read-only checks. Obtain owner approval before changes and separately before installation. No automatic changes or installation.
 - [ ] Complete synthetic qualification before considering real data. Keep the previous app and verified pre-update backup. Test restoration on copies and preserve originals. The prior 12 January checkpoint is not a recurring schedule.

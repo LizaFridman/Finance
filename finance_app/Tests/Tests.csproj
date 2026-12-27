@@ -3,6 +3,7 @@
   <ItemGroup>
     <None Include='../Rehearsal/statement.html' Link='statement.html' CopyToOutputDirectory='PreserveNewest' />
     <Compile Include="../Desktop/LedgerPosting.cs" Link="LedgerPosting.cs" />
+    <Compile Include="../Desktop/DesktopProfile.cs" Link="DesktopProfile.cs" />
     <ProjectReference Include="../Domain/Domain.csproj" />
     <ProjectReference Include="../Storage/Storage.csproj" />
     <ProjectReference Include="../Imports/Imports.csproj" />

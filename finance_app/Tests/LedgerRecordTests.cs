@@ -44,6 +44,10 @@ public sealed class LedgerRecordTests : IDisposable
         Assert.Contains(lines,line=>line.Movement==linked && line.EvidenceCount==2 && line.DebitDate==End);
         Assert.Single(lines,line=>line.Source==Card && line.Choice==ReviewChoice.Excluded);
         Assert.Equal(new[]{First,Second,Third},reopened.ArchivedDigests());
+        var details = reopened.Details(linked);
+        Assert.Equal(new[] { Key(First), Key(Second) }, details.Evidence.Select(item => item.Key));
+        Assert.Equal(ReviewChoice.Shared, Assert.Single(details.Decisions).Choice);
+        Assert.Throws<InvalidDataException>(() => reopened.Details(Guid.Empty));
     }
 
     [Fact]
@@ -62,10 +66,19 @@ public sealed class LedgerRecordTests : IDisposable
 
         var stale=Review();
         review.Decide([Key(First)],ReviewChoice.Excluded);
+        var id = vault.LedgerLines().Single(line => line.Choice == ReviewChoice.Shared).Movement;
+        Assert.Equal(ReviewChoice.Shared, Assert.Single(vault.Details(id).Decisions).Choice);
         Assert.Throws<IOException>(()=>vault.PostReviewed(stale,First,[Row,next]));
         vault.PostReviewed(review,First,[Row,next]);
         vault.PostReviewed(review,First,[Row,next]);
         Assert.Single(vault.LedgerLines(),line=>line.Choice==ReviewChoice.Excluded);
+        var history = vault.Details(id).Decisions;
+        Assert.Equal(2, history.Count);
+        Assert.Null(history[0].Prior);
+        Assert.Equal(ReviewChoice.Shared, history[0].Choice);
+        Assert.Equal(ReviewChoice.Shared, history[1].Prior);
+        Assert.Equal(ReviewChoice.Excluded, history[1].Choice);
+        Assert.All(history, item => Assert.Equal(TimeSpan.Zero, item.When.Offset));
 
         using var db=new SqliteConnection(new SqliteConnectionStringBuilder
         {
@@ -98,6 +111,7 @@ public sealed class LedgerRecordTests : IDisposable
         review.Register(First,Bank,correctedStart,End,[(Row.Sheet,Row.Row,Row.Fingerprint)]);
         vault.PostReviewed(review,First,[Row]);
         Assert.Equal(correctedStart,Review().Find(First)!.Start);
+        Assert.Equal(correctedStart, Assert.Single(vault.Details(Assert.Single(vault.LedgerLines()).Movement).Evidence).Start);
         Assert.Equal(Bank,Assert.Single(vault.LedgerLines()).Source);
         vault.CheckIntegrity();
     }

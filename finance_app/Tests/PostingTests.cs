@@ -163,6 +163,10 @@ public sealed class PostingTests
             journal.Decide([key],ReviewChoice.Personal);
             Assert.Equal(new PostResult(false,false),LedgerPosting.Save(restored,journal,archived,1,inbox));
             Assert.Equal(line with {Choice=ReviewChoice.Personal},Assert.Single(restored.Lines()));
+            var revised = restored.Backup(root.FullName);
+            var previous = LedgerStore.VerifyBackup(backup, pass);
+            Assert.Equal(new BackupSummary(1, 1, 1, 1, line.Date, line.Date), previous);
+            Assert.Equal(previous with { Decisions = 2 }, LedgerStore.VerifyBackup(revised, pass));
             var file=Assert.Single(Directory.GetFiles(Path.Combine(backup,"archives")));
             File.AppendAllText(file,"bad");
             string invalid=Path.Combine(root.FullName,"Invalid");

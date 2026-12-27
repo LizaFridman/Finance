@@ -10,12 +10,15 @@ Do not erase PC A. Shut it down or disconnect it during the recovery exercise.
 
 ## Before starting
 
-On each PC check %LOCALAPPDATA% in Explorer. If HouseholdFinanceRehearsal already
-exists, use a fresh test login. Do not delete anything to make space for a restore.
-Use the same Kit-ID.txt on both PCs. Keep a separate local copy of RESULTS.txt on each.
-Run Start rehearsal.cmd from the extracted Kit. Opening App\Household.exe directly
-starts the ordinary profile. Stop if a main, review or ledger window lacks REHEARSAL
-in its title, shows unfamiliar data, or asks to unlock an existing ledger on first use.
+Use the same Kit-ID.txt on both PCs. Check the ID printed in each RESULTS.txt
+and keep a separate local copy of the form on each computer. Each new kit has
+its own folder under %LOCALAPPDATA%\HouseholdFinanceKits named with its full ID.
+If that ID already exists before a new run, use a fresh test login. Do not
+delete anything to make space for a restore. Relaunch with the same login to resume.
+Run Start rehearsal.cmd from the extracted Kit. This kit also opens in rehearsal
+mode if you start App\Household.exe directly. Stop if the main, review, row details
+or ledger window lacks REHEARSAL and the matching ID, shows unfamiliar data,
+or asks to unlock an existing ledger on first use.
 The rehearsal has its own Inbox, Practice, Review, Ledger and LedgerBackups folders.
 File pickers can still reach other folders. Select only the named test files.
 
@@ -36,8 +39,8 @@ A2. Select a practice purchase. Try Alt+S, Alt+P and Alt+C and check the decisio
 changes and clears. Press Alt+O then Esc. Confirm the practice view stays available.
 
 A3. Alt+O opens PC-A-only.xls. Check three rows. Alt+R opens Review. Choose Bank 1
-with the source dropdown. Enter 1 November through 30 November 2026 using Windows
-short date format. Tab out of each field. Alt+C confirms source and dates. Leave
+with the source dropdown. Enter 01/11/2026 through 30/11/2026 using day/month/year.
+Tab out of each field. Alt+C confirms source and dates. Leave
 Pending only unchecked. Select one row at a time by date. Check its identity before
 each key because selection may advance. Try Alt+U on a decided row and decide again.
 Save to ledger must be disabled with pending rows and enabled after all three.
@@ -55,8 +58,17 @@ and decline the confirmation once. Verify the ledger still has zero rows.
 
 A5. Repeat Save reviewed statement and confirm. Check the table above, Bank 1 and
 one evidence row per movement. Check for a successful save without a backup warning.
-The external XLS must remain on A. Choose Create encrypted backup (Alt+B) and select
-an empty test folder on a removable drive. Wait for success. Close the app.
+The external XLS must remain on A. Select the 03 November row and press Alt+H.
+Check sheet 1, row 3, the full November period and one Personal decision.
+Press Alt+A to inspect the evidence. Check that Book ספר is selected and that
+you cannot change the decision. Esc returns to Ledger.
+Choose Create encrypted backup (Alt+B) and select an empty test folder on
+a removable drive. Check the folder name in the success message. Close the app.
+Relaunch and open Ledger (Alt+L). Before unlocking, enter the test passphrase
+and choose Verify backup (Alt+V). Select the new ledger-backup-* folder itself.
+Expect 1 statement, 3 movements, 3 evidence rows and 3 posted decisions.
+Activity dates should be 01–05 November 2026. Coverage is still the full month.
+Dismiss the summary and check that nothing was restored. Close the app.
 Transfer Recovery-kit.zip and the complete new ledger-backup-* directory only.
 Do not transfer PC-A-only.xls, any profile folders, local reviews or passwords.
 Safely eject the drive. Make PC A unavailable for the rest of the test.
@@ -67,13 +79,17 @@ B1. Copy the ZIP locally, extract it fully and check the Kit-ID. Use the launche
 No SDK or installation is needed. Confirm REHEARSAL. Alt+L opens Ledger. Verify
 Restore backup is available. Do not create a ledger. Stop if the destination is in use.
 
-B2. Enter a deliberately incorrect test password. Choose Restore backup (Alt+R),
-select the ledger-backup-* directory itself and confirm. Expect failure with no
-active ledger. Retry with the correct passphrase. Expect a verified restore. Enter
-the passphrase again and choose Unlock ledger. No original file should be requested.
+B2. Enter a deliberately incorrect test password. Choose Restore backup (Alt+R)
+and select the ledger-backup-* directory itself. Expect failure before any
+confirmation, with no active ledger. Retry with the correct passphrase.
+Match the summary against A5. Choose No once and verify that Restore is still
+available and no ledger was created. Enter the password again, repeat Alt+R,
+check the summary and choose Yes. After success, enter the passphrase again
+and choose Unlock ledger. No original file should be requested.
 
 B3. Match all three rows by activity date against A3 including signs, value dates,
-decisions, Bank 1 and one evidence row each. Open archived review (Alt+A). Confirm
+decisions, Bank 1 and one evidence row each. Repeat the A5 row history and
+read-only archive check, then return to Ledger. Open archived review (Alt+A). Confirm
 the Hebrew and English descriptions, November coverage and disabled source selector.
 Check that keyboard navigation cannot change the posted source. Leave decisions
 unchanged. Close the app and safely disconnect the transfer drive.

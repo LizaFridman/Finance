@@ -8,8 +8,6 @@ namespace Household.Desktop;
 
 public partial class LedgerWindow : Window
 {
-    sealed record ArchivedStatement(string Digest, string Label);
-
     sealed record Row(LedgerLine Line)
     {
         public string Source => Line.Source.ToString();
@@ -53,8 +51,8 @@ public partial class LedgerWindow : Window
     void RefreshCredentials()
     {
         exists = LedgerStore.Exists(directory);
-        Prompt.Text = exists ? "Enter the password for this PC’s ledger."
-            : "Create a ledger with a password of at least 12 characters. Keep the password for recovery. To restore, enter the backup’s password in the first field.";
+        Prompt.Text = exists ? "Enter the ledger password to unlock, or the backup password to verify a copy without restoring it."
+            : "To verify or restore a backup, enter its password in the first field only. To create a ledger, enter a new password of at least 12 characters twice. Keep it for recovery.";
         Access.Content = exists ? "_Unlock ledger" : "_Create ledger";
         Restore.Visibility = exists ? Visibility.Collapsed : Visibility.Visible;
         ConfirmFields.Visibility = exists ? Visibility.Collapsed : Visibility.Visible;
@@ -98,30 +96,69 @@ public partial class LedgerWindow : Window
         if (unlockForReview && store != null) Close();
     }
 
-    async void RestoreLedger(object sender, RoutedEventArgs e)
+    static string DescribeBackup(BackupSummary summary)
     {
+        string activity = summary.FirstActivity == null ? "No posted activity."
+            : FormattableString.Invariant($"Activity dates: {summary.FirstActivity:dd MMM yyyy} – {summary.LastActivity:dd MMM yyyy}");
+        return $"Statements: {summary.Statements}     Movements: {summary.Movements}\n" +
+            $"Evidence rows: {summary.EvidenceRows}     Posted decisions: {summary.Decisions}\n{activity}";
+    }
+
+    internal bool CheckBackupControls()
+    {
+        Measure(new Size(760, 500));
+        Arrange(new Rect(0, 0, 760, 500));
+        UpdateLayout();
+        var start = new DateOnly(2026, 11, 1);
+        return Verify is { Focusable: true, IsEnabled: true, Visibility: Visibility.Visible }
+            && Restore is { Focusable: true, IsEnabled: true, Visibility: Visibility.Visible }
+            && DescribeBackup(new(1, 3, 3, 3, start, start.AddDays(4))).Contains("01 Nov 2026 – 05 Nov 2026")
+            && DescribeBackup(new(0, 0, 0, 0, null, null)).Contains("No posted activity");
+    }
+
+    async void CheckBackup(object sender, RoutedEventArgs e)
+    {
+        bool restore = sender == Restore;
+        if (busy || store != null || (restore && exists)) return;
         if (Password.Password.Length == 0)
         {
             Notice.Text = "Enter the backup’s ledger password.";
+            Password.Focus();
             return;
         }
-        var dialog = new OpenFolderDialog { Title = "Choose the encrypted backup folder" };
+        var dialog = new OpenFolderDialog { Title = "Select the ledger-backup-* folder" };
         if (dialog.ShowDialog(this) != true) return;
-        if (MessageBox.Show(this, "Restore this backup into the local ledger folder? The destination must be empty.",
-            "Restore ledger", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
-            return;
+        string folder = dialog.FolderName;
         string password = Password.Password;
         ClearPasswords();
         await Run(async () =>
         {
-            await Task.Run(() =>
+            Notice.Text = "Checking the encrypted ledger and all linked archives…";
+            if (!restore)
             {
+                var summary = await Task.Run(() => LedgerStore.VerifyBackup(folder, password));
+                MessageBox.Show(this, DescribeBackup(summary) +
+                    "\n\nThe ledger and linked archives passed verification. Check that this is the intended backup.",
+                    profile.Title("Backup verified"), MessageBoxButton.OK, MessageBoxImage.Information);
+                Notice.Text = "Backup verified. No ledger was restored.";
+                return;
+            }
+            bool restored = await Task.Run(() => LedgerStore.RestoreIfConfirmed(folder, directory, password, summary =>
+            {
+                bool approved = Dispatcher.Invoke(() => MessageBox.Show(this, DescribeBackup(summary) +
+                    "\n\nRestore this verified copy into the empty local ledger folder? Unposted reviews are outside this backup.",
+                    profile.Title("Restore ledger"), MessageBoxButton.YesNo, MessageBoxImage.Question,
+                    MessageBoxResult.No) == MessageBoxResult.Yes);
+                if (!approved) return false;
                 ReviewJournal.RequireLedgerCheck(reviewDirectory);
-                LedgerStore.Restore(dialog.FolderName, directory, password);
-            });
+                return true;
+            }));
             RefreshCredentials();
-            Notice.Text = "Backup verified and restored. Unlock the ledger to open its posted review.";
-        }, "Could not restore the backup. Check the backup folder, password and that the local ledger folder is empty.");
+            Notice.Text = restored ? "Backup verified and restored. Unlock the ledger to open its posted review."
+                : "Restore cancelled. No ledger was restored.";
+        }, restore ? "Could not restore. Check the backup folder, password, free space and empty ledger destination."
+            : "Could not verify. Check the complete backup folder, password and free space. Keep the original backup.");
+        Password.Focus();
     }
 
     async void BackupLedger(object sender, RoutedEventArgs e)
@@ -131,8 +168,8 @@ public partial class LedgerWindow : Window
         if (dialog.ShowDialog(this) != true) return;
         await Run(async () =>
         {
-            await Task.Run(() => active.Backup(dialog.FolderName));
-            Notice.Text = "Encrypted backup created in the selected folder. Keep your ledger password for recovery.";
+            string backup = await Task.Run(() => active.Backup(dialog.FolderName));
+            Notice.Text = $"Encrypted backup created in {System.IO.Path.GetFileName(backup)}. Keep this entire folder and store the password separately.";
         }, "Could not create the backup. Check the selected folder and available space.");
     }
 
@@ -175,15 +212,43 @@ public partial class LedgerWindow : Window
         if (Reopened != null) Close();
     }
 
+    void SelectMovement(object sender, System.Windows.Controls.SelectionChangedEventArgs e) =>
+        Details.IsEnabled = Rows.SelectedItem is Row;
+
+    async void ShowHistory(object sender, RoutedEventArgs e)
+    {
+        if (store is not LedgerStore active || Rows.SelectedItem is not Row row) return;
+        string previousNotice = Notice.Text;
+        await Run(async () =>
+        {
+            var details = await Task.Run(() => active.Details(row.Line.Movement));
+            var dialog = new MovementWindow(profile, $"{row.Source} · {row.Activity} · ₪{row.Amount} · {row.Choice}",
+                details, Statements.Items.Cast<ArchivedStatement>()) { Owner = this };
+            if (dialog.ShowDialog() == true && dialog.Selected is ReviewKey key)
+            {
+                var preview = await Task.Run(() => LedgerPosting.Preview(active, key.Digest));
+                var review = new ReviewWindow(profile, new ReviewJournal(reviewDirectory), preview, 1, readOnly: true)
+                    { Owner = this };
+                review.SelectEvidence(key);
+                review.ShowDialog();
+            }
+            // Inspecting a row must not dismiss a backup or Inbox warning.
+            Notice.Text = previousNotice;
+        }, "Could not load this row’s history or archived evidence. Reopen the ledger and check the selected row.");
+        Details.Focus();
+    }
+
     async Task RefreshRows()
     {
         if (store is not LedgerStore active) return;
         var (rows, statements) = await Task.Run(() => (
             active.Lines().Select(line => new Row(line)).ToArray(),
-            active.Digests().Select((digest, index) => new ArchivedStatement(digest, $"Statement {index + 1}")).ToArray()));
+            active.Digests().Select((digest, index) => new ArchivedStatement(digest, $"Archive {index + 1}")).ToArray()));
         Rows.ItemsSource = rows;
         Statements.ItemsSource = statements;
         Statements.SelectedIndex = statements.Length == 0 ? -1 : 0;
+        OpenArchive.IsEnabled = statements.Length > 0;
+        Rows.SelectedIndex = rows.Length == 0 ? -1 : 0;
         Notice.Text = rows.Length == 0 ? "No rows saved yet." : $"{rows.Length} saved rows";
     }
 

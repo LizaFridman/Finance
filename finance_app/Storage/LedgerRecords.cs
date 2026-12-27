@@ -8,6 +8,12 @@ public sealed record LedgerInput(int Sheet,int Row,DateOnly Date,DateOnly? Debit
 public sealed record LedgerLine(Guid Movement,ReviewSource Source,DateOnly Date,DateOnly? DebitDate,
     long SignedAgorot,ReviewChoice Choice,int EvidenceCount);
 
+public sealed record PostedEvidence(ReviewKey Key, DateOnly Start, DateOnly End);
+public sealed record PostedDecision(ReviewChoice? Prior, ReviewChoice Choice, DateTimeOffset When);
+public sealed record MovementDetails(IReadOnlyList<PostedEvidence> Evidence, IReadOnlyList<PostedDecision> Decisions);
+public sealed record BackupSummary(long Statements, long Movements, long EvidenceRows, long Decisions,
+    DateOnly? FirstActivity, DateOnly? LastActivity);
+
 public sealed partial class Vault
 {
     void CreateLedgerTables()
@@ -156,6 +162,52 @@ public sealed partial class Vault
         return lines;
     }
 
+    internal BackupSummary SummarizeBackup()
+    {
+        using var command = LedgerCommand(null, """
+            SELECT (SELECT COUNT(*) FROM ledger_statements), COUNT(*),
+                   (SELECT COUNT(*) FROM ledger_evidence), (SELECT COUNT(*) FROM ledger_decisions),
+                   MIN(activity_day), MAX(activity_day)
+            FROM ledger_movements
+            """);
+        using var reader = command.ExecuteReader();
+        if (!reader.Read()) throw new InvalidDataException("Missing backup summary.");
+        return new(reader.GetInt64(0), reader.GetInt64(1), reader.GetInt64(2), reader.GetInt64(3),
+            reader.IsDBNull(4) ? null : DateOnly.FromDayNumber(reader.GetInt32(4)),
+            reader.IsDBNull(5) ? null : DateOnly.FromDayNumber(reader.GetInt32(5)));
+    }
+
+    public MovementDetails Details(Guid movement)
+    {
+        // Read both lists from one committed snapshot. Draft review edits have no place here.
+        using var tx = db.BeginTransaction(deferred: true);
+        string id = movement.ToString("N");
+        using var sources = LedgerCommand(tx, """
+            SELECT e.digest,e.sheet,e.row_number,s.first_day,s.last_day
+            FROM ledger_evidence e JOIN ledger_statements s ON s.digest=e.digest
+            WHERE e.movement=$id ORDER BY e.digest
+            """, ("$id", id));
+        List<PostedEvidence> evidence = [];
+        using (var reader = sources.ExecuteReader())
+            while (reader.Read())
+                evidence.Add(new(new(reader.GetString(0), reader.GetInt32(1), reader.GetInt32(2)),
+                    DateOnly.FromDayNumber(reader.GetInt32(3)), DateOnly.FromDayNumber(reader.GetInt32(4))));
+
+        using var changes = LedgerCommand(tx, """
+            SELECT prior,choice,changed_utc FROM ledger_decisions WHERE movement=$id ORDER BY sequence
+            """, ("$id", id));
+        List<PostedDecision> decisions = [];
+        using (var reader = changes.ExecuteReader())
+            while (reader.Read())
+                decisions.Add(new(reader.IsDBNull(0) ? null : (ReviewChoice)reader.GetInt32(0),
+                    (ReviewChoice)reader.GetInt32(1),
+                    DateTimeOffset.Parse(reader.GetString(2), System.Globalization.CultureInfo.InvariantCulture)));
+        if (evidence.Count == 0 || decisions.Count == 0)
+            throw new InvalidDataException("Missing posted evidence or decision history.");
+        tx.Commit();
+        return new(evidence, decisions);
+    }
+
     public IReadOnlyList<string> ArchivedDigests()
     {
         using var command=LedgerCommand(null,"SELECT digest FROM ledger_statements ORDER BY digest");
@@ -253,6 +305,15 @@ public sealed partial class Vault
 
 public sealed partial class LedgerStore
 {
+    public MovementDetails Details(Guid movement)
+    {
+        lock (gate)
+        {
+            ThrowIfDisposed();
+            return vault.Details(movement);
+        }
+    }
+
     public ReviewJournal RestorePostedReview(string directory)
     {
         lock(gate)

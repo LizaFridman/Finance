@@ -23,9 +23,12 @@ Launch **artifacts/Windows-Community/Household.exe** on Windows x64 after publis
 1. Confirm the source, both dates and every decision. Choose **Save to ledger**. Create or unlock your local ledger with a unique passphrase of at least 12 characters. Keep it separately. There is no password reset.
 2. Check the whole original for government IDs and access keys before confirming. Automated checks catch recognized labels and formats and can miss unlabeled content. Skip a file if uncertain. Bank and card identifiers are allowed only inside the encrypted original.
 3. Confirm **Save reviewed statement**. The app checks the file again, verifies its encrypted archive, commits the statement and creates a verified encrypted snapshot. Only then can it remove the matching top-level Inbox copy. Files elsewhere stay in place. If backup fails, the ledger may already be saved. Resolve the issue and repeat the save to retry safely. If cleanup was blocked, close other programs using the file and retry with the same original. After an interruption, unlock Ledger to check which statements were committed before editing.
-4. Open **Ledger** to see posted decisions. **Open archived review** from the main ledger screen loads the original into memory. Save again to post changed classifications or periods. Posted movement identities and sources are fixed. You can still link a new draft to an earlier posted purchase. Coverage includes local reviews, even when unposted.
+4. Open **Ledger** to see posted decisions. Select a movement and press Alt+H for **Row history**. Inspect its statement links, posted coverage and decision changes. Alt+A from history opens the highlighted evidence row read-only with local review choices.
+5. **Open archived review** from the main ledger screen loads the original into memory. Save again to post changed classifications or periods. Posted movement identities and sources are fixed. You can still link a new draft to an earlier posted purchase. Coverage includes local reviews, even when unposted.
 
 ## Recover on a fresh Windows profile
+
+Before unlocking Ledger, enter the backup password and press **Alt+V** to verify an individual ledger-backup-* folder without restoring it. Leave space for a temporary encrypted copy. Compare the counts of statements, movements, evidence rows and posted decisions, plus the activity dates. These dates describe posted movements only. Verification cannot establish freshness or kit membership. **Alt+R** rechecks the selected backup and asks for confirmation after displaying the summary. Declining discards the temporary copy. Approval activates the copy that passed verification.
 
 Automatic snapshots accumulate under %LOCALAPPDATA%/HouseholdFinance/LedgerBackups. Each contains the complete ledger and archives. Monitor disk space. Use **Create encrypted backup** to keep a separate copy on a private external drive. Local copies alone cannot protect against drive loss.
 
@@ -65,7 +68,7 @@ Tests use fabricated rows. The hidden check creates a WPF layout and searches He
 
 ## Prepare a recovery rehearsal
 
-From finance_app with the SDK environment above, run `./Rehearsal/New-Kit.ps1` in PowerShell. Each build gets a new local folder under artifacts/Rehearsal. Use Kit/Start rehearsal.cmd on PC A with PC-A-only.xls from its parent folder. The launcher passes `--rehearsal` and uses %LOCALAPPDATA%/HouseholdFinanceRehearsal. Launching the executable directly opens the ordinary profile.
+From finance_app with the SDK environment above, run `./Rehearsal/New-Kit.ps1` in PowerShell. Each build gets a new local folder under artifacts/Rehearsal. Use Kit/Start rehearsal.cmd on PC A with PC-A-only.xls from its parent folder. The kit embeds its ID, checks Kit-ID.txt before startup and uses %LOCALAPPDATA%/HouseholdFinanceKits/<Kit-ID> even on direct launch. Standalone builds still open the ordinary profile by default and use HouseholdFinanceRehearsal with `--rehearsal`.
 
 Follow the [keyboard and recovery guide](Rehearsal/GUIDE.md). Transfer Recovery-kit.zip and the encrypted synthetic backup to PC B. Compare the ZIP hash with the build output using Get-FileHash. Extract before running. The kit includes a [blank result sheet](Rehearsal/RESULTS.txt). Keep completed forms local. Share only sanitized outcomes.
 

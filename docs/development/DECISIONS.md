@@ -1,6 +1,6 @@
 # Finance requirements and decisions
 
-Last updated: 2026-12-18. This document is sufficient project context without the original chat. No real financial values are recorded here.
+Last updated: 2026-12-27. This document is sufficient project context without the original chat. No real financial values are recorded here.
 
 ## Confirmed user requirements
 
@@ -86,6 +86,10 @@ Changed: Excel first instead of PDF/XML; account-aware duplicate review instead 
 PDF/OCR/XML adapters; automatic bank connections; AI suggestions; net-worth dashboard; automatic FX; legacy-data migration; cloud deployment. Add a linked later entry when scheduled after this intent closes, or extend this active entry only when the user deliberately changes its scope.
 
 ## Decision history
+
+- 2026-12-27. Continued M05 with optional verification before transfer and a required summary before desktop restore. Show posted counts and activity dates without exposing transaction details. Verification checks integrity only. It cannot establish whether a backup is current or belongs to a particular kit. Keep the existing format and empty-destination rule.
+
+- 2026-12-27. The user requested further implementation before rehearsal so the latest preview can be tested. For M01 and M05–M06, isolate new kits by embedded ID and expose posted evidence and decision history from schema 3. Keep old kits and profiles unchanged. Use one ID throughout a run, record results separately and retain the physical rehearsal prerequisite for real data and M07.
 
 - 2026-12-22. The owner accepted patch responsibility with Codex assistance. Require approval before changes and again before installation. Preserve a verified backup and the prior build. Ask again about monthly read-only checks only when the first phase is ready for real data. No schedule is active.
 

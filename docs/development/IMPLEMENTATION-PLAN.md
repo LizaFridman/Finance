@@ -59,6 +59,8 @@ Checked tasks have evidence in the registry. Dependencies identify the minimum p
 
 **M01 in progress.** Packaged WPF check now covers mixed-direction search, focusable controls, practice decision and encrypted restart with SDK paths removed. A separate clean PC, human keyboard walkthrough and production encryption review remain.
 
+- [x] 2026-12-27. Give each new rehearsal kit a separate profile, including on direct launch. Show the embedded ID in window titles and on the result sheet. Keep earlier kits available for same-ID restarts.
+
 ## Phase 2 — Import safely and preserve evidence
 
 - [ ] **M03 · Safe reader.** After M01 and layout inventory, detect content before parsing. Support required ZIP workbooks and HTML tables labelled .xls. Limit file expansion, disable active content and external references, handle date systems, direction marks, cached formulas and malformed rows. Return normalised rows, provenance, warnings and coverage. Reject unsupported layouts explicitly.
@@ -72,6 +74,10 @@ Checked tasks have evidence in the registry. Dependencies identify the minimum p
 **Exit.** Import the same export twice, a renamed copy, a partial overlap and an annual export in both orders. Counts, reviewed decisions and obligations agree. Failed files remain recoverable. Never infer full statement coverage solely from first and last transaction dates.
 
 **M03–M06 in progress.** Reviewed statements now post to an encrypted ledger with linked evidence, audited choices and coverage, checked archival, automatic snapshots and fresh-directory restore. M10C has partial recovery coverage. Synthetic restart, rollback, busy Inbox retry, posted identity and divergent checkpoint tests passed. The [Community build](WINDOWS-DEPENDENCIES.md) passed local 4.5.2 upgrade and rollback tests. Notices and manual are packaged. Distribution checks cover notices, the locked dependency manifest and the DLL inventory. Private local use only. Patch owner confirmed. Verify physical recovery before real use. Once the first phase is ready for real data, seek fresh approval for monthly checks. The [two-PC rehearsal kit](../../finance_app/Rehearsal/GUIDE.md) is prepared and locally verified. Record A1–A5, B1–B4 and keyboard results on separate Windows PCs before real use. See SESSION-HANDOFF.md.
+
+- [x] 2026-12-27. M05/M06. Show linked statement locations, posted coverage and decision history for one movement. Inspect the exact archived row read-only. Check restoration with fictional data. Physical A5 and B3 checks remain open.
+
+- [x] 2026-12-27. M05. Verify an encrypted backup on a temporary copy, inspect its contents before restoration and activate the checked copy only after confirmation. Reject working ledgers, incomplete journals, wrong passwords, damaged archives and occupied destinations. Test cancellation and drive disconnection. Human verification on PC A and restore on PC B remain open.
 
 ## Phase 3 — Replace the monthly handover
 

@@ -271,6 +271,14 @@ public partial class ReviewWindow : Window
         SelectLine(visible.FirstOrDefault(line => line.Choice == ReviewChoice.Pending) ?? visible.FirstOrDefault());
     }
 
+    internal void SelectEvidence(ReviewKey key)
+    {
+        if (!readOnly || !mapped) throw new InvalidOperationException("Cannot inspect archived evidence.");
+        var line = Table.Items.Cast<Line>().Single(item => item.Key == key);
+        SelectLine(line);
+        Loaded += (_, _) => Table.ScrollIntoView(line);
+    }
+
     void SelectLine(Line? line)
     {
         Table.SelectedItem = line;
@@ -320,7 +328,7 @@ public partial class ReviewWindow : Window
 
     void Decide(object sender, RoutedEventArgs e)
     {
-        if (!Ready() || sender is not Button { Tag:string tag } || !Enum.TryParse(tag,out ReviewChoice choice)) return;
+        if (readOnly || !Ready() || sender is not Button { Tag:string tag } || !Enum.TryParse(tag,out ReviewChoice choice)) return;
         var keys = Table.SelectedItems.OfType<Line>().Select(line => line.Key).ToArray();
         if (keys.Length == 0 || !Save(() => journal.Decide(keys,choice))) return;
         RefreshRows();
@@ -409,6 +417,10 @@ public partial class ReviewWindow : Window
         return Table.SelectedItem is Line { Text:"קפה", Choice:ReviewChoice.Pending } &&
             journal.Choice(line.Key) == ReviewChoice.Shared;
     }
+
+    internal bool CheckInspection() =>
+        Table.SelectedItems.Count == 1 && Table.SelectedItem is Line { Text: "מכולת", Choice: ReviewChoice.Shared }
+        && !Actions.IsEnabled && !SourceEditor.IsEnabled && !Post.IsEnabled;
 
     internal int CheckLedgerReadiness()
     {

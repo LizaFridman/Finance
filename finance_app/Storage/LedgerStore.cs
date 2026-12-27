@@ -145,41 +145,61 @@ public sealed partial class LedgerStore : IDisposable
         }
     }
 
-    public static void Restore(string backupDirectory, string emptyDestination, string password)
+    public static BackupSummary VerifyBackup(string backupDirectory, string password)
     {
-        string source = SafePath(backupDirectory);
-        RequireArchiveDirectory(source);
+        string staging = StartStaging(Path.GetTempPath());
+        try { return StageBackup(backupDirectory, staging, password); }
+        finally { RemoveStaging(staging); }
+    }
+
+    public static void Restore(string backupDirectory, string emptyDestination, string password) =>
+        RestoreIfConfirmed(backupDirectory, emptyDestination, password, _ => true);
+
+    public static bool RestoreIfConfirmed(string backupDirectory, string emptyDestination, string password,
+        Func<BackupSummary, bool> confirm)
+    {
+        ArgumentNullException.ThrowIfNull(confirm);
         string destination = EmptyDestination(emptyDestination);
         string staging = StartStaging(Path.GetDirectoryName(destination)!);
         try
         {
-            string envelope = Path.Combine(staging, KeyName);
-            File.Copy(SafePath(Path.Combine(source, KeyName)), envelope);
-            var (databaseKey, archiveKey) = ReadEnvelope(envelope, password, out _);
-            try
+            var summary = StageBackup(backupDirectory, staging, password);
+            if (!confirm(summary)) return false;
+            // Activate only the verified copy, even if the transfer drive changes.
+            Activate(staging, destination);
+            return true;
+        }
+        finally { RemoveStaging(staging); }
+    }
+
+    private static BackupSummary StageBackup(string backupDirectory, string staging, string password)
+    {
+        string source = SafePath(backupDirectory);
+        RequireArchiveDirectory(source);
+        // Copying only the main file of an active ledger can omit journaled data.
+        foreach (string name in new[] { "session.lock", DatabaseName + "-journal", DatabaseName + "-wal", DatabaseName + "-shm" })
+            if (Path.Exists(SafePath(Path.Combine(source, name))))
+                throw new InvalidDataException("Select a completed backup, not a working ledger.");
+        string envelope = Path.Combine(staging, KeyName);
+        File.Copy(SafePath(Path.Combine(source, KeyName)), envelope);
+        var (databaseKey, archiveKey) = ReadEnvelope(envelope, password, out _);
+        try
+        {
+            File.Copy(DatabasePath(source), Path.Combine(staging, DatabaseName));
+            using var copy = new Vault(DatabasePath(staging), databaseKey, existingOnly: true);
+            copy.CheckIntegrity();
+            foreach (string digest in copy.ArchivedDigests())
             {
-                File.Copy(DatabasePath(source), Path.Combine(staging, DatabaseName));
-                using (var copy = new Vault(DatabasePath(staging), databaseKey, existingOnly: true))
-                {
-                    copy.CheckIntegrity();
-                    foreach (string digest in copy.ArchivedDigests())
-                    {
-                        string target = ArchivePath(staging, digest);
-                        File.Copy(ArchivePath(source, digest), target);
-                        VerifyArchive(target, digest, archiveKey);
-                    }
-                }
-                Activate(staging, destination);
+                string target = ArchivePath(staging, digest);
+                File.Copy(ArchivePath(source, digest), target);
+                VerifyArchive(target, digest, archiveKey);
             }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(databaseKey);
-                CryptographicOperations.ZeroMemory(archiveKey);
-            }
+            return copy.SummarizeBackup();
         }
         finally
         {
-            RemoveStaging(staging);
+            CryptographicOperations.ZeroMemory(databaseKey);
+            CryptographicOperations.ZeroMemory(archiveKey);
         }
     }
 

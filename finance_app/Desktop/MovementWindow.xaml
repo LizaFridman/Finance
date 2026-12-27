@@ -1,0 +1,50 @@
+<Window x:Class="Household.Desktop.MovementWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Household Finance · Row details" Width="740" Height="560" MinWidth="620" MinHeight="460"
+ WindowStartupLocation="CenterOwner" Language="en-GB" FontFamily="Segoe UI" FontSize="15"
+ Background="#F4F6F5" Foreground="#193936">
+ <Window.Resources>
+  <Style TargetType="DataGrid">
+   <Setter Property="IsReadOnly" Value="True"/>
+   <Setter Property="AutoGenerateColumns" Value="False"/>
+   <Setter Property="CanUserAddRows" Value="False"/>
+   <Setter Property="CanUserSortColumns" Value="False"/>
+   <Setter Property="SelectionMode" Value="Single"/>
+   <Setter Property="ClipboardCopyMode" Value="None"/>
+   <Setter Property="HeadersVisibility" Value="Column"/>
+   <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+   <Setter Property="HorizontalGridLinesBrush" Value="#E4ECE9"/>
+   <Setter Property="RowHeight" Value="34"/>
+   <Setter Property="Background" Value="White"/>
+   <Setter Property="BorderThickness" Value="0"/>
+  </Style>
+ </Window.Resources>
+ <Grid Margin="24" FocusManager.FocusedElement="{Binding ElementName=Sources}">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+   <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <TextBlock x:Name="Summary" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
+  <TextBlock Grid.Row="1" Text="Statement evidence for this movement" Margin="0,18,0,8" FontWeight="SemiBold"/>
+  <DataGrid Grid.Row="2" x:Name="Sources" AutomationProperties.Name="Statement evidence">
+   <DataGrid.Columns>
+    <DataGridTextColumn Header="Archive" Binding="{Binding Label}" Width="*" MinWidth="135"/>
+    <DataGridTextColumn Header="Sheet" Binding="{Binding Sheet}" Width="68"/>
+    <DataGridTextColumn Header="Row" Binding="{Binding Row}" Width="65"/>
+    <DataGridTextColumn Header="Confirmed coverage" Binding="{Binding Coverage}" Width="260"/>
+   </DataGrid.Columns>
+  </DataGrid>
+  <TextBlock Grid.Row="3" Text="Posted decisions · oldest first · draft edits excluded" Margin="0,18,0,8" FontWeight="SemiBold"/>
+  <DataGrid Grid.Row="4" x:Name="History" AutomationProperties.Name="Posted decisions">
+   <DataGrid.Columns>
+    <DataGridTextColumn Header="Saved (UTC)" Binding="{Binding Time}" Width="220"/>
+    <DataGridTextColumn Header="Previous" Binding="{Binding Previous}" Width="*"/>
+    <DataGridTextColumn Header="Decision" Binding="{Binding Choice}" Width="*"/>
+   </DataGrid.Columns>
+  </DataGrid>
+  <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+   <Button Content="Open selected _archive" Click="OpenArchive"/>
+   <Button Content="_Done" IsCancel="True" Margin="0"/>
+  </StackPanel>
+ </Grid>
+</Window>

@@ -9,7 +9,7 @@ try {
     New-Item -ItemType Directory -Path $app | Out-Null
     dotnet restore --locked-mode
     if ($LASTEXITCODE) { throw 'Locked restore failed' }
-    dotnet publish Desktop -c Release --no-restore -o $app -v:q
+    dotnet publish Desktop -c Release --no-restore -p:RehearsalKit=$id -o $app -v:q
     if ($LASTEXITCODE) { throw 'Publish failed' }
     & ./Verify-Publish.ps1 -Directory $app
     foreach ($name in 'Household.exe','SQLCipher-LICENSE.txt') {
@@ -17,7 +17,8 @@ try {
     }
     Copy-Item -LiteralPath "$PSScriptRoot/statement.html" -Destination "$root/PC-A-only.xls"
     Copy-Item -LiteralPath "$PSScriptRoot/GUIDE.md" -Destination "$kit/READ-ME.txt"
-    Copy-Item -LiteralPath "$PSScriptRoot/RESULTS.txt" -Destination $kit
+    (Get-Content -LiteralPath "$PSScriptRoot/RESULTS.txt" -Raw).Replace('{Kit-ID}', $id) |
+        Set-Content -LiteralPath "$kit/RESULTS.txt" -Encoding utf8 -NoNewline
     Set-Content -LiteralPath "$kit/Start rehearsal.cmd" -Encoding Ascii -Value @(
         '@echo off',
         '"%~dp0App\Household.exe" --rehearsal'
