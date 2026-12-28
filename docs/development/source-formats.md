@@ -1,5 +1,7 @@
 # Source inventory · M00
 
+2026-12-28. The stricter reader rejects ambiguous cell values, unsupported cell types, bad string indexes, noncanonical sheet numbers, external relationships and selected active HTML elements. Only fictional exports were used in this pass. Repeat the private A/B checks after the two-PC rehearsal before claiming current compatibility. No additional source or stable transaction reference was approved.
+
 Read-only structural checks, 2026-12-18. Aliases describe layouts, never people. No actual account, row, statement date or amount is recorded.
 
 | Alias | Detection and coverage | Mapping | Controls and gaps |

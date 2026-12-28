@@ -72,6 +72,15 @@
       </DataGrid>
     </Grid>
     <StackPanel Grid.Row="3" Margin="0,14,0,0">
+      <StackPanel x:Name="SplitPanel" Margin="0,0,0,8">
+        <WrapPanel>
+          <Label Content="Your personal _amount (₪)" Target="{Binding ElementName=PersonalAmount}" VerticalAlignment="Center"/>
+          <TextBox x:Name="PersonalAmount" Width="105" Padding="6" MaxLength="12" AutomationProperties.Name="Practice personal amount" TextChanged="PreviewSplit"/>
+          <Button x:Name="ApplySplit" Click="SaveSplit" Content="Save mi_xed split" Padding="10,5" Margin="10,0"/>
+          <TextBlock Text="Practice only · You paid" VerticalAlignment="Center" Foreground="#146D60"/>
+        </WrapPanel>
+        <TextBlock x:Name="SplitExplanation" Margin="6,5,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+      </StackPanel>
       <TextBlock x:Name="Status" TextWrapping="Wrap" Margin="0,0,0,12" AutomationProperties.LiveSetting="Polite"/>
       <WrapPanel>
         <Button x:Name="Share" Click="Shared" Content="_Shared · 50/50"/>

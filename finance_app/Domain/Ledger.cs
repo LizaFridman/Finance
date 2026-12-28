@@ -22,9 +22,9 @@ public sealed record Expense(Guid Id, Partner Payer, DateOnly Purchased, long Pr
 {
     public long OtherShare()
     {
-        if (Price < 0 || Personal < 0 || Personal > Price) throw new ArgumentException("Invalid split");
+        var split = PurchaseSplit.Calculate(Price, Personal);
         return Confirmed && Kind is Kind.Purchase or Kind.InstalmentPurchase or Kind.Rent
-            ? (Price - Personal) / 2 : 0;
+            ? split.PartnerTotal : 0;
     }
 
     public long Responsibility(Partner who) =>
@@ -36,6 +36,16 @@ public sealed record Expense(Guid Id, Partner Payer, DateOnly Purchased, long Pr
 }
 
 public sealed record Repayment(Guid Id, Partner From, long Amount, DateOnly Paid);
+public readonly record struct PurchaseSplit(long Personal, long Shared, long PayerTotal, long PartnerTotal)
+{
+    public static PurchaseSplit Calculate(long price, long personal)
+    {
+        if (price < 0 || personal < 0 || personal > price) throw new ArgumentException("Invalid split");
+        long shared = price - personal;
+        long other = shared / 2;
+        return new(personal, shared, price - other, other);
+    }
+}
 public sealed record Obligation(Guid Id, DateOnly Due, long Amount, bool Paid);
 public sealed record Outlook(long AfterBills, long AfterReserves, long Next30Days);
 

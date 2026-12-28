@@ -10,6 +10,10 @@ Launch **artifacts/Windows-Community/Household.exe** on Windows x64 after publis
 
 ## Save a review
 
+In Practice, Alt+A focuses the personal amount and Alt+X saves a mixed split. This exercise is isolated from imports. In Review, filter possible or linked evidence and press Alt+N to reveal the next pending row. Check the whole statement summary before confirming a post.
+
+Ledger filters combine source, activity month, decision and multiple evidence rows. Alt+F resets them. Inflows and outflows count each visible movement once, including excluded movements when displayed. These figures cannot establish spending or a partner balance.
+
 1. Open a statement or wait for the Inbox scan, then use **Review** (Alt+R). Select a statement and choose a source such as Bank 1. Use a separate slot per account and reuse it for future exports.
 2. Confirm the actual export dates or leave both blank if unknown. Dates of individual purchases do not establish coverage. To correct dates later, edit and confirm again. You can change a source only before posting and after unlinking shared evidence.
 3. Select one row or Ctrl/Shift-select several and choose Shared, Personal or Exclude. Undo decision returns selected rows to pending. For overlapping exports, explicitly link a matching earlier row to share its decision. Classifying separately keeps both purchases. To undo a link, unlink on the later statement before posting it.

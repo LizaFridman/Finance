@@ -1,5 +1,5 @@
 HOUSEHOLD FINANCE  |  WINDOWS PREVIEW
-User manual  •  27 December 2026  •  Windows x64
+User manual  •  28 December 2026  •  Windows x64
 
 Use fictional data only. This edition uses SQLCipher Community 4.22.0 with
 OpenSSL 3.5.10. Both are included for free. Do not agree payments or store
@@ -32,6 +32,13 @@ in Practice with fictional purchases. Choose a row and press Alt+S for
 Shared, Alt+P for Personal or Alt+C to clear. Practice remembers your choices
 under this Windows login. Its example partner share is for practice only.
 
+To try a mixed purchase, select the fictional ₪350 row. Press Alt+A and
+enter 60 for your personal part. The remaining ₪290 is shared. You cover
+₪205 in total and your partner covers ₪145. An odd agora stays with the
+payer. Press Alt+X to save the split before changing rows. The selection
+may advance. The saved total covers all decided practice rows, even when
+search hides some. Mixed splits are available only in Practice.
+
 2. SUPPORTED CAPABILITIES
 
 • Preview the tested Hebrew card workbook (.xlsx) and UTF-8 bank table
@@ -62,6 +69,10 @@ Alternatively, Alt+I opens the Inbox. Put test exports at its top level,
 wait for two stable scans and press Alt+D to see downloads. Files sitting
 in the Inbox are ordinary unencrypted files.
 
+The reader rejects external workbook relationships, ambiguous cells and
+active HTML elements such as scripts. Download the original plain export
+again if a file fails. Never edit a total or a balance to force acceptance.
+
 Press Alt+R for Review. Choose a source such as Bank 1. Reuse it for the
 same account and choose another slot for a different account. Enter the
 actual statement start and end dates as day/month/year and confirm. Leave
@@ -70,6 +81,11 @@ both blank if unknown. You can review now and supply the dates before posting.
 Select a row or use Ctrl or Shift to select several. In Review, Alt+S marks
 Shared, Alt+P Personal, Alt+E Excluded and Alt+U returns rows to pending.
 To resume, reopen the same file even if renamed. A changed file needs review.
+
+The count shows visible rows out of all rows and the number still pending
+in the whole statement. Choose Possible matches or Linked rows to inspect
+overlap. Alt+N clears search and the evidence filter, then selects the
+next pending row in this statement. It wraps to the beginning if needed.
 
 For overlapping files, link a pending row to an earlier purchase only when
 you know they are the same. A link shares one decision. Classify genuine
@@ -88,6 +104,10 @@ Keep it apart from backups. There is no password reset.
 
 Check the entire original before confirming Save reviewed statement. Never
 include credentials or government IDs. Screening can miss sensitive text.
+Check the confirmation for source, dates, classifications, new movements,
+existing movements and changed decisions. A possible match kept separate
+will add a movement. Choose No if you need to check links. Filters never
+limit what is saved.
 The app saves an encrypted original and creates a full local backup. Only
 then can it remove the matching Inbox copy. External originals remain.
 
@@ -99,6 +119,13 @@ Local review edits appear here only after you post them to the ledger.
 Select an evidence row and press Alt+A to inspect that row in the archived
 statement. This view is read-only and shows the local review choices.
 Press Esc to return to Ledger.
+
+Filter the ledger by source, activity month, decision or movements with
+multiple evidence rows. Alt+F clears all filters. In and Out are separate
+totals for the displayed movements. Each movement counts once regardless
+of its number of links. Excluded movements count when visible. These are
+statement figures only. Transfers and card payments can appear alongside
+purchases, so do not use these totals as a budget or an amount owed.
 
 To correct dates or classifications, use Open archived review from the
 main Ledger screen. Review the change and save to the ledger again.

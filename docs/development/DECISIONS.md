@@ -1,6 +1,6 @@
 # Finance requirements and decisions
 
-Last updated: 2026-12-27. This document is sufficient project context without the original chat. No real financial values are recorded here.
+Last updated: 2026-12-28. This document is sufficient project context without the original chat. No real financial values are recorded here.
 
 ## Confirmed user requirements
 
@@ -86,6 +86,8 @@ Changed: Excel first instead of PDF/XML; account-aware duplicate review instead 
 PDF/OCR/XML adapters; automatic bank connections; AI suggestions; net-worth dashboard; automatic FX; legacy-data migration; cloud deployment. Add a linked later entry when scheduled after this intent closes, or extend this active entry only when the user deliberately changes its scope.
 
 ## Decision history
+
+- 2026-12-28. User requested all independent work up to mandatory rehearsal. Exercise mixed amounts in isolated Practice using the existing payer rounding rule. Keep posted reports limited to actual signed statement movements. Activity month is a filter only. Never treat these figures as complete cash flow, budget consumption or a settlement. No new reference identity assumptions, production approval or change to the M07 prerequisite.
 
 - 2026-12-27. Continued M05 with optional verification before transfer and a required summary before desktop restore. Show posted counts and activity dates without exposing transaction details. Verification checks integrity only. It cannot establish whether a backup is current or belongs to a particular kit. Keep the existing format and empty-destination rule.
 

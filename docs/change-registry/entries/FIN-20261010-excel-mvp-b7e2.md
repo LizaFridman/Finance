@@ -3,7 +3,7 @@ id: FIN-20261010-excel-mvp-b7e2
 title: Reliable Excel-first replacement
 status: in_progress
 created: 2026-10-10
-updated: 2026-12-27
+updated: 2026-12-28
 depends_on: []
 related: [FIN-20261010-registry-a4d1]
 target_version: null
@@ -17,6 +17,8 @@ The user wants a faster, minimal, reliable local finance application: manually i
 Maintained context: [START-HERE](../../development/START-HERE.md), [DECISIONS](../../development/DECISIONS.md), [IMPLEMENTATION-PLAN](../../development/IMPLEMENTATION-PLAN.md), and [SESSION-HANDOFF](../../development/SESSION-HANDOFF.md). These consolidate the current conversation and `Gemini Plan/` documents. Do not routinely reread the Gemini files; consult a specific source only to resolve an actual gap. Their contents are proposals, not implementation or approval evidence.
 
 ## Scope and decisions
+
+2026-12-28. Advance M01–M06 until the physical rehearsal is required. Restrict mixed amounts to fictional Practice, keep imports explicit and report signed movements separately from budgets and obligations. No change to historical data, settlement policy or provider identity rules.
 
 2026-12-27. M05 continuation. Allow verification without restoring, and ask for restore approval only after checking the backup and showing a summary. Preserve existing completed backups. Verification alone cannot identify a kit or prove freshness.
 
@@ -53,6 +55,8 @@ Both partners have private profiles and can explicitly share selected informatio
 Proposed but not yet accepted: self-contained .NET/WPF with encrypted SQLite, exact replacement directory, and implementation sequence. Preserve original data and legacy code. PDFs, OCR, bank scraping, AI categorization and extensive dashboards are deferred proposals.
 
 ## Acceptance checks
+
+- Check saved mixed splits including odd agorot, reject ambiguous workbook cells and active inputs, find pending decisions hidden by filters and compare proposed posts to stored identities. Exercise monthly, partial and annual overlap in both orders with two identical purchases. Restore the previous backup after a failed copy. Confirm identical visible totals on both PCs.
 
 - Verify an encrypted snapshot with and without an existing ledger. Count statements, movements, evidence and posted decisions separately. Show activity dates independently of coverage. Declining restore leaves the destination empty. Wrong passwords, active ledgers, journals and damaged archives must fail before confirmation. Restore the checked copy even if the source disappears after verification.
 
@@ -117,6 +121,8 @@ Proposed but not yet accepted: self-contained .NET/WPF with encrypted SQLite, ex
 
 ## Code plan
 
+M01–M06. Share the split calculation in Domain/Ledger.cs. Harden Imports/Statements.cs and Inbox feedback. Connect Desktop main, review and ledger controls to Storage/LedgerReport.cs. Test recommendations with fabricated inputs and update the offline manual and rehearsal. No ledger migration. Practice saves the local personal portion alongside its decision. Retain old kits separately.
+
 M05 backup verification. Share staging and validation in Storage/LedgerStore.cs, summarize committed rows in LedgerRecords.cs and update LedgerWindow and the hidden WPF check. Exercise cancellation, integrity and recovery in LedgerStoreTests, PostingTests and RehearsalTests. Update the manual and rehearsal. No schema, keys or backup format change.
 
 M01/M05/M06 extension. Embed the ID during Rehearsal/New-Kit.ps1 publication and route DesktopProfile from App startup. Query existing evidence and decision tables in Storage/LedgerRecords.cs. Connect LedgerWindow, MovementWindow and ReviewWindow. Extend LedgerRecordTests, RehearsalTests, hidden WPF checks and offline instructions. No schema or backup format change. Earlier kits stay independent.
@@ -124,6 +130,10 @@ M01/M05/M06 extension. Embed the ID during Rehearsal/New-Kit.ps1 publication and
 The [implementation roadmap](../../development/IMPLEMENTATION-PLAN.md) covers M00–M13, including M10A–M10C. Windows acceptance precedes mobile. Preserve the existing application and do not migrate its database.
 
 ## Implementation and evidence
+
+2026-12-28 · Working tree after 4d57b81 on master. From finance_app using the isolated SDK, `dotnet restore --locked-mode`, `dotnet build -c Release --no-restore --no-incremental -v:q` (zero warnings/errors), `dotnet test -c Release --no-build -v:q` (78 passed, three opt-in skips), `./Test-SqlCipherUpgrade.ps1` (three phases passed). Both StatementCycleTests import orders yielded four movements, nine evidence rows and four decisions after reimport, failed backup and restore. Added malformed input, split, refund, repayment and posting comparison cases. No real data tested. Old layout evidence needs a private rerun.
+
+`./Rehearsal/New-Kit.ps1` produced local kit `577a2e68aa494c74b2528af1d96046ad`, Recovery-kit.zip SHA256 `F266E2E313559D9723007C707E340C33ED3E8A729C56B0B30F035E9ACC2AEE5B`. Extracted guide, results, sample and transfer exclusions checked. `./Test-PublishPolicy.ps1 -Directory <extracted>/App` passed manual parity, six dependencies and four negative cases. Restricted-PATH `Household.exe --self-check` exited 0 before and after restoring the original ID. Mismatched ID and combined flags each returned 64. Ordinary `dotnet build Desktop -c Release --no-restore -v:q` and standalone self-check passed. Physical checks remain outstanding.
 
 2026-12-27 · M05 continuation on master after c1b5575, including earlier uncommitted Windows preview work. From finance_app with isolated SDK 10.0.405, `dotnet restore --locked-mode` and `dotnet build -c Release --no-restore --no-incremental -v:q` passed with zero warnings or errors. `dotnet test -c Release --no-build -v:minimal` passed all 64 regular tests. `./Test-SqlCipherUpgrade.ps1` passed all three separate compatibility phases. Synthetic tests covered cancellation, destination races, mismatched passwords, working ledger rejection, damaged archives, separate decision counts and loss of the transfer folder after verification.
 
@@ -178,6 +188,8 @@ Historical planning documentation delivered on 2026-10-10. Its eight-file struct
 
 ## Integration and versions
 
+4d57b81 was pushed directly to origin/master and verified on 27 December. It contains the previous kit isolation, evidence history and backup verification work. The 28 December local preview has no assigned release.
+
 Windows preview implementation commit 4a2e9a7 on master. Pre-push rerun on the same sources passed locked restore, non-incremental Release build (zero warnings or errors), 19 tests and the self-contained Windows --self-check. No application release or version assigned.
 
 Planning-document integration: branch `codex/finance-roadmap-registry`, requested PR base `master` (2026-10-10). This integrates the roadmap only; application implementation remains planned. Commit and PR evidence will be recorded when available.
@@ -186,7 +198,7 @@ Git history shows planning [PR #2](https://github.com/LizaFridman/Finance/pull/2
 
 ## Next action and blockers
 
-Run A1–A5, B1–B4 and K using the same latest kit on both physical PCs, including A5 backup verification, B2 cancel and retry, and B3 row history. Keep any earlier run separate. Investigate failures before M07 or real use. When the first phase is ready for real data, ask the owner before enabling monthly read-only checks.
+Run A1–A5, B1–B4 and K on both physical PCs with the 28 December kit, including mixed splits, pending navigation, posting summary, ledger totals and recovery. Keep earlier results separate. Investigate failures before M07 or real use. Confirm actual provider controls separately. Monthly checks still require fresh approval at readiness.
 
 ## History
 
@@ -285,3 +297,4 @@ Run A1–A5, B1–B4 and K using the same latest kit on both physical PCs, inclu
 - 2026-12-22. Owner accepted maintenance responsibility and approved APP10, documentation, synthetic verification and push. Monthly monitoring is deferred pending real-data readiness and fresh owner approval. No daily checks. Preserve a verified backup and prior app before approved installation.
 - 2026-12-27. User requested further development ahead of rehearsal to exercise the latest preview. Earlier kits shared a rehearsal folder and direct launch selected the ordinary profile. The new kit isolates launches by ID. Added inspection of posted decisions and exact archived rows so both PCs can verify more than counts. Earlier kits remain untouched and their results cannot certify this build.
 - 2026-12-27. Continued on request. Previously a user had to approve a restore before verification and had no independent backup check in Ledger. Added a temporary verification copy and a summary before approval so the user can check the transfer on either PC and cancel safely. The latest kit replaces the earlier candidate for new runs only.
+- 2026-12-28. User requested independent implementation up to mandatory rehearsal. Added synthetic mixed split practice, reader checks, overlap navigation, a posting comparison and movement totals so the physical run can check classification and amounts before and after recovery. No manual acceptance inferred.

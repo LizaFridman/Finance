@@ -12,7 +12,7 @@ namespace Household.Desktop;
 
 public partial class MainWindow : Window, IDisposable
 {
-    sealed record Line(Entry Source, string Decision, int Batch=0)
+    sealed record Line(Entry Source, string Decision, int Batch=0, long PersonalPart=0)
     {
         public string Description => Source.Description;
         public string Activity => Source.Date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
@@ -67,13 +67,20 @@ public partial class MainWindow : Window, IDisposable
         preview=false;
         Report.Visibility=Visibility.Collapsed;
         Sources.ItemsSource=null;
-        lines=sample.Select(x=>new Line(x,store?.Load($"v1:{x.Row}")??"Pending")).ToList();
+        lines=sample.Select(x=>
+        {
+            string choice=store?.Load($"v1:{x.Row}")??"Pending";
+            if (choice != "Mixed") return new Line(x,choice);
+            return long.TryParse(store?.Load($"personal:{x.Row}"),NumberStyles.None,CultureInfo.InvariantCulture,out long part)
+                && part>0 && part < -x.SignedAgorot ? new Line(x,choice,PersonalPart:part) : new Line(x,"Pending");
+        }).ToList();
         Refresh();
     }
     void Refresh()
     {
         Mode.Text=preview?"Private preview · unsaved":"Practice · fictional data";
         Practice.Visibility=preview ? Visibility.Visible : Visibility.Collapsed;
+        SplitPanel.Visibility=preview ? Visibility.Collapsed : Visibility.Visible;
         Share.Visibility=Private.Visibility=Reset.Visibility=preview?Visibility.Collapsed:Visibility.Visible;
         Filter.Text="";
         Search(null,null);
@@ -93,7 +100,44 @@ public partial class MainWindow : Window, IDisposable
         if(Rows.SelectedItem!=null) Rows.ScrollIntoView(Rows.SelectedItem);
         ShowStatus();
     }
-    void Selected(object sender,SelectionChangedEventArgs e)=>ShowStatus();
+    void Selected(object sender,SelectionChangedEventArgs e)
+    {
+        if (PersonalAmount != null)
+        {
+            PersonalAmount.Text = Rows.SelectedItem is Line { Decision: "Mixed" } selected
+                ? (selected.PersonalPart/100m).ToString("F2", CultureInfo.InvariantCulture) : "";
+            PreviewSplit();
+        }
+        ShowStatus();
+    }
+
+    PurchaseSplit? CurrentSplit()
+    {
+        if (preview || Rows.SelectedItem is not Line line) return null;
+        string value = PersonalAmount.Text.Trim();
+        if (!decimal.TryParse(value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal amount)
+            || amount <= 0 || amount*100 >= -line.Source.SignedAgorot || decimal.Round(amount,2) != amount)
+            return null;
+        return PurchaseSplit.Calculate(-line.Source.SignedAgorot, (long)(amount*100));
+    }
+
+    void PreviewSplit(object sender, TextChangedEventArgs e) => PreviewSplit();
+
+    void PreviewSplit()
+    {
+        if (ApplySplit == null || SplitExplanation == null) return;
+        var split = CurrentSplit();
+        ApplySplit.IsEnabled = split != null && store != null;
+        SplitExplanation.Text = split is PurchaseSplit s
+            ? FormattableString.Invariant($"Shared remainder ₪{s.Shared/100m:N2} · You cover ₪{s.PayerTotal/100m:N2} · Partner covers ₪{s.PartnerTotal/100m:N2}")
+                + (s.Shared % 2 == 1 ? " · You cover the extra agora." : "")
+            : "For a mixed purchase, enter more than zero and less than the cost. Use a decimal point and up to two decimal places.";
+    }
+
+    void SaveSplit(object sender, RoutedEventArgs e)
+    {
+        if (CurrentSplit() is PurchaseSplit split) Decide("Mixed",split.Personal);
+    }
     void ShowStatus()
     {
         if (Status==null) return;
@@ -103,16 +147,18 @@ public partial class MainWindow : Window, IDisposable
             Status.Text=$"File {line.Batch} · {line.Source}. Choose Review to save decisions and check coverage.";
             return;
         }
-        long total=lines.Where(x=>x.Decision=="Shared").Sum(x=>Ledger.ReportedShare(-x.Source.SignedAgorot,false));
-        Status.Text=$"Practice · You paid. Partner share ₪{total/100m:N2}. "+
+        long total=lines.Where(x=>x.Decision is "Shared" or "Mixed")
+            .Sum(x=>PurchaseSplit.Calculate(-x.Source.SignedAgorot,x.PersonalPart).PartnerTotal);
+        Status.Text=$"Saved practice decisions · Partner share ₪{total/100m:N2}. "+
             (store==null?"Storage unavailable. Practice changes are disabled.":"Practice decisions save automatically on this PC.");
     }
-    void Decide(string decision)
+    void Decide(string decision, long personal=0)
     {
         if (busy || preview || store==null || Rows.SelectedItem is not Line line) return;
-        try { store.Save($"v1:{line.Source.Row}",decision); }
+        try { store.SaveBatch([new($"v1:{line.Source.Row}",decision),
+            new($"personal:{line.Source.Row}",personal.ToString(CultureInfo.InvariantCulture))]); }
         catch { Status.Text="Could not save. Your previous choice is unchanged."; return; }
-        lines[lines.IndexOf(line)]=line with { Decision=decision };
+        lines[lines.IndexOf(line)]=line with { Decision=decision, PersonalPart=personal };
         Refresh();
     }
     void Shared(object sender,RoutedEventArgs e)=>Decide("Shared");
@@ -269,9 +315,14 @@ public partial class MainWindow : Window, IDisposable
         Filter.Text="מכולת";
         if(Rows.Items.Count!=1 || Rows.SelectedItem is not Line { Direction:FlowDirection.RightToLeft } line)
             return false;
-        if(resume) return line.Decision=="Shared";
-        Share.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        if(lines[0].Decision!="Shared") return false;
+        if(resume) return line.Decision=="Mixed" && line.PersonalPart==6000 && CurrentSplit()?.PartnerTotal==14500;
+        PersonalAmount.Text="350.00";
+        if(ApplySplit.IsEnabled) return false;
+        PersonalAmount.Text="60.01";
+        if(!SplitExplanation.Text.Contains("extra agora")) return false;
+        PersonalAmount.Text="60.00";
+        ApplySplit.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(lines[0].Decision!="Mixed") return false;
         var demo=new PreviewBatch();
         demo.Results.Add(new FileResult("בדיקה.xls",0,"Unsupported example"));
         Display(demo);

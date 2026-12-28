@@ -5,6 +5,6 @@ Entry files hold rationale, scope, verification, and version history. The [regis
 | Order | Entry | Status | Next action |
 | --- | --- | --- | --- |
 | 1 | [FIN-20261010-registry-a4d1](entries/FIN-20261010-registry-a4d1.md) - Change registry skill | implemented | Review/integrate when requested; try Claude Code invocation |
-| 2 | [FIN-20261010-excel-mvp-b7e2](entries/FIN-20261010-excel-mvp-b7e2.md) - Reliable Excel-first replacement | in_progress | Rehearse the [latest kit](../development/SESSION-HANDOFF.md) on both PCs. Check row history, backup verification and restore cancellation. Keep results separate by ID. Monthly checks await readiness and approval |
+| 2 | [FIN-20261010-excel-mvp-b7e2](entries/FIN-20261010-excel-mvp-b7e2.md) - Reliable Excel-first replacement | in_progress | Run the [28 December kit](../development/SESSION-HANDOFF.md) on both PCs. Record A1–A5, B1–B4 and K by ID. Check splits, posting, filtered totals and recovery before M07. |
 
 No application release is asserted by this registry. Earlier implementation history has not been audited or retroactively classified as verified work.

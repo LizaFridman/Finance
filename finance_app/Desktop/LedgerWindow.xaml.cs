@@ -22,6 +22,7 @@ public partial class LedgerWindow : Window
     readonly string directory;
     readonly string reviewDirectory;
     readonly Func<LedgerStore, PostResult>? save;
+    readonly Func<IEnumerable<LedgerLine>, PostingSummary>? summarize;
     LedgerStore? store;
     readonly bool unlockForReview;
     bool reviewReconciled;
@@ -29,6 +30,12 @@ public partial class LedgerWindow : Window
     internal bool ReviewReconciled => reviewReconciled;
     bool busy;
     bool exists;
+    LedgerLine[] movements = [];
+    bool updatingFilters;
+    sealed record ActivityMonth(DateOnly Start)
+    {
+        public override string ToString() => Start.ToString("MMM yyyy", CultureInfo.InvariantCulture);
+    }
 
     internal LedgerWindow(DesktopProfile profile, bool unlockForReview) : this(profile)
     {
@@ -36,12 +43,14 @@ public partial class LedgerWindow : Window
         Prompt.Text = "Unlock the ledger to load and protect posted statement identities before opening review.";
     }
 
-    internal LedgerWindow(DesktopProfile profile, Func<LedgerStore, PostResult>? save = null)
+    internal LedgerWindow(DesktopProfile profile, Func<LedgerStore, PostResult>? save = null,
+        Func<IEnumerable<LedgerLine>, PostingSummary>? summarize = null)
     {
         this.profile = profile;
         directory = profile.Ledger;
         reviewDirectory = profile.Review;
         this.save = save;
+        this.summarize = summarize;
         InitializeComponent();
         Title = profile.Title(Title);
         Post.Visibility = save == null ? Visibility.Collapsed : Visibility.Visible;
@@ -175,8 +184,20 @@ public partial class LedgerWindow : Window
 
     async void PostStatement(object sender, RoutedEventArgs e)
     {
-        if (store is not LedgerStore active || save is not { } post) return;
-        if (MessageBox.Show(this,
+        if (store is not LedgerStore active || save is not { } post || summarize == null) return;
+        PostingSummary summary;
+        try { summary = summarize(movements); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Notice.Text = "Review changed. Reopen the statement before posting.";
+            return;
+        }
+        string intro = FormattableString.Invariant($"{summary.Source} · {summary.Start:dd MMM yyyy} – {summary.End:dd MMM yyyy}\n") +
+            $"Shared {summary.Shared} · Personal {summary.Personal} · Excluded {summary.Excluded}\n" +
+            $"New movements {summary.Added} · Existing {summary.Existing} · Changed decisions {summary.Changed}\n\n";
+        if (summary.PossibleSeparate > 0)
+            intro += $"{summary.PossibleSeparate} possible matches will be saved separately. Choose No to check links first.\n\n";
+        if (MessageBox.Show(this, intro +
             "Confirm that the original contains no access keys or government IDs. Saving retains an encrypted copy. " +
             "The app will try to remove the matching unencrypted copy from the Finance Inbox after the save is verified. " +
             "Review other locations for plaintext copies.",
@@ -242,14 +263,64 @@ public partial class LedgerWindow : Window
     {
         if (store is not LedgerStore active) return;
         var (rows, statements) = await Task.Run(() => (
-            active.Lines().Select(line => new Row(line)).ToArray(),
+            active.Lines().ToArray(),
             active.Digests().Select((digest, index) => new ArchivedStatement(digest, $"Archive {index + 1}")).ToArray()));
-        Rows.ItemsSource = rows;
+        SetMovements(rows);
         Statements.ItemsSource = statements;
         Statements.SelectedIndex = statements.Length == 0 ? -1 : 0;
         OpenArchive.IsEnabled = statements.Length > 0;
-        Rows.SelectedIndex = rows.Length == 0 ? -1 : 0;
         Notice.Text = rows.Length == 0 ? "No rows saved yet." : $"{rows.Length} saved rows";
+    }
+
+    void SetMovements(LedgerLine[] rows)
+    {
+        movements = rows;
+        updatingFilters = true;
+        SourceFilter.ItemsSource = new object[] { "All sources" }.Concat(rows.Select(x => x.Source).Distinct().Cast<object>());
+        MonthFilter.ItemsSource = new object[] { "All activity months" }.Concat(rows
+            .Select(x => new DateOnly(x.Date.Year, x.Date.Month, 1)).Distinct().OrderDescending().Select(d => new ActivityMonth(d)));
+        ChoiceFilter.ItemsSource = new object[] { "All decisions", ReviewChoice.Shared, ReviewChoice.Personal, ReviewChoice.Excluded };
+        Filters.Visibility = rows.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        ResetFilters();
+    }
+
+    void ClearFilters(object sender, RoutedEventArgs e) => ResetFilters();
+
+    void ResetFilters()
+    {
+        updatingFilters = true;
+        SourceFilter.SelectedIndex = MonthFilter.SelectedIndex = ChoiceFilter.SelectedIndex = 0;
+        Multiple.IsChecked = false;
+        updatingFilters = false;
+        UpdateReport();
+    }
+
+    void FilterRows(object sender, RoutedEventArgs e)
+    {
+        if (!updatingFilters) UpdateReport();
+    }
+
+    void UpdateReport()
+    {
+        var report = LedgerReport.Filter(movements, SourceFilter.SelectedItem as ReviewSource?,
+            ChoiceFilter.SelectedItem as ReviewChoice?, (MonthFilter.SelectedItem as ActivityMonth)?.Start, Multiple.IsChecked == true);
+        Rows.ItemsSource = report.Rows.Select(x => new Row(x)).ToArray();
+        Rows.SelectedIndex = report.Rows.Length == 0 ? -1 : 0;
+        Totals.Text = report.Rows.Length == 0 ? "No posted movements match these filters."
+            : FormattableString.Invariant($"{report.Rows.Length}/{movements.Length} movements · {report.EvidenceRows} evidence rows · Out ₪{report.Outflows:N2} · In ₪{report.Inflows:N2}");
+    }
+
+    internal bool CheckFilters()
+    {
+        DateOnly day = new(2026, 11, 1);
+        SetMovements([new(Guid.NewGuid(), new(true, 1), day, null, -1000, ReviewChoice.Shared, 2),
+            new(Guid.NewGuid(), new(false, 1), day.AddMonths(1), null, 300, ReviewChoice.Excluded, 1)]);
+        ChoiceFilter.SelectedIndex = 1;
+        if (Rows.Items.Count != 1 || !Totals.Text.Contains("10.00")) return false;
+        MonthFilter.SelectedIndex = 1;
+        if (Rows.Items.Count != 0 || Details.IsEnabled) return false;
+        ResetFilters();
+        return Rows.Items.Count == 2 && Details.IsEnabled && Totals.Text.Contains("3 evidence rows");
     }
 
     void ClearPasswords()

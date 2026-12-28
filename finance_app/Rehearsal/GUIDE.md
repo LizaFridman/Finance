@@ -35,13 +35,18 @@ steps blocked if you cannot proceed safely.
 A1. Start the launcher in Kit. Verify the title. PC-A-only.xls is one level above Kit.
 It is a UTF-8 HTML bank export. Open it only through the app.
 
-A2. Select a practice purchase. Try Alt+S, Alt+P and Alt+C and check the decision
+A2. Select the fictional ₪350 purchase. Alt+A focuses the personal amount.
+Enter 60.01 and check the extra agora explanation. Replace it with 60.
+Expect ₪290 shared, ₪205 for you and ₪145 for your partner. Press Alt+X.
+Check that the first row shows Mixed. Return to that row before trying each
+of Alt+S, Alt+P and Alt+C, since selection may advance. Check that the decision
 changes and clears. Press Alt+O then Esc. Confirm the practice view stays available.
 
 A3. Alt+O opens PC-A-only.xls. Check three rows. Alt+R opens Review. Choose Bank 1
 with the source dropdown. Enter 01/11/2026 through 30/11/2026 using day/month/year.
 Tab out of each field. Alt+C confirms source and dates. Leave
-Pending only unchecked. Select one row at a time by date. Check its identity before
+Pending only unchecked. Choose Linked rows. Expect zero shown and three pending.
+Alt+N returns to all evidence and selects a pending row. Select one row at a time by date. Check its identity before
 each key because selection may advance. Try Alt+U on a decided row and decide again.
 Save to ledger must be disabled with pending rows and enabled after all three.
 
@@ -54,10 +59,13 @@ A4. Close Review with Done. Close the app and relaunch via Start rehearsal.cmd.
 Reopen the same file and Review. Confirm the three decisions survived. Tab to Save
 to ledger. Create the ledger with a new test-only passphrase of at least 12 characters.
 Keep it separately from the transfer media and results. Choose Save reviewed statement
-and decline the confirmation once. Verify the ledger still has zero rows.
+and check the confirmation shows three new movements, none existing and one
+each Shared, Personal and Excluded. Choose No once. Verify zero saved rows.
 
 A5. Repeat Save reviewed statement and confirm. Check the table above, Bank 1 and
 one evidence row per movement. Check for a successful save without a backup warning.
+Check Out ₪17.25 and In ₪3.00. Filter to Shared and expect one movement,
+Out ₪10.00 and In ₪0.00. Alt+F should bring back all three movements.
 The external XLS must remain on A. Select the 03 November row and press Alt+H.
 Check sheet 1, row 3, the full November period and one Personal decision.
 Press Alt+A to inspect the evidence. Check that Book ספר is selected and that
@@ -88,7 +96,7 @@ check the summary and choose Yes. After success, enter the passphrase again
 and choose Unlock ledger. No original file should be requested.
 
 B3. Match all three rows by activity date against A3 including signs, value dates,
-decisions, Bank 1 and one evidence row each. Repeat the A5 row history and
+decisions, Bank 1 and one evidence row each. Repeat the A5 totals, filter, row history and
 read-only archive check, then return to Ledger. Open archived review (Alt+A). Confirm
 the Hebrew and English descriptions, November coverage and disabled source selector.
 Check that keyboard navigation cannot change the posted source. Leave decisions

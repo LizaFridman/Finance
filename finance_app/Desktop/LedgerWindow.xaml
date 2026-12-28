@@ -37,6 +37,20 @@
     <Button x:Name="OpenArchive" Content="Open _archived review" Click="OpenArchivedReview"/>
     <Button x:Name="Details" Content="Row _history" Click="ShowHistory" IsEnabled="False"/>
    </WrapPanel>
+   <StackPanel x:Name="Filters" Visibility="Collapsed" Margin="0,12,0,0">
+    <WrapPanel>
+     <ComboBox x:Name="SourceFilter" Width="125" Padding="5" Margin="0,0,8,0"
+               AutomationProperties.Name="Source" SelectionChanged="FilterRows"/>
+     <ComboBox x:Name="MonthFilter" Width="165" Padding="5" Margin="0,0,8,0"
+               AutomationProperties.Name="Activity month" SelectionChanged="FilterRows"/>
+     <ComboBox x:Name="ChoiceFilter" Width="145" Padding="5" Margin="0,0,8,0"
+               AutomationProperties.Name="Posted decision" SelectionChanged="FilterRows"/>
+     <CheckBox x:Name="Multiple" Content="2+ evidence rows" VerticalAlignment="Center" Click="FilterRows" Margin="0,0,10,0"/>
+     <Button Content="Clear _filters" Click="ClearFilters" Padding="9,4"/>
+    </WrapPanel>
+    <TextBlock x:Name="Totals" Margin="0,8,0,0" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    <TextBlock Text="Posted activity only. Totals include all visible rows, even excluded ones. No partner balance is calculated." FontSize="13" TextWrapping="Wrap"/>
+   </StackPanel>
   </StackPanel>
   <DataGrid Grid.Row="2" x:Name="Rows" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False"
     SelectionMode="Single" SelectionChanged="SelectMovement" AutomationProperties.Name="Posted movements"

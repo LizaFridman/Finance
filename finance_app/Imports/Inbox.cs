@@ -119,6 +119,10 @@ public sealed class PreviewBatch
                 "Check worksheet total." or "Missing card total." => "Card total missing or inconsistent. Re-export the whole sheet.",
                 "Check bank running balances." => "Bank balances disagree. Check for missing rows.",
                 "Formula or error requires review." => "Use the original export without formulas.",
+                "External workbook relationship." or "Unsupported active HTML content." =>
+                    "External links or active content detected. Use a plain export.",
+                "Ambiguous workbook cell." or "Unsupported workbook cell." =>
+                    "A cell is ambiguous or unsupported. Download a fresh export.",
                 "Check statement dates." or "Unsupported Excel date." => "Dates need review. Use the original export.",
                 _ => "Unsupported or incomplete export. Check the layout and download again."
             };

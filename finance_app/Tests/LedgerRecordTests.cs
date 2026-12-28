@@ -18,6 +18,31 @@ public sealed class LedgerRecordTests : IDisposable
         =>journal.Register(digest,source,Start,End,rows.Select(r=>(r.Sheet,r.Row,r.Fingerprint)));
 
     [Fact]
+    public void PostingSummaryShowsUnlinkedMatchesAndSharedCorrectionsBeforeCommit()
+    {
+        using var vault = new Vault(Database,key);
+        var journal = Review();
+        Register(journal,First,Bank,Row);
+        Assert.Throws<InvalidOperationException>(()=>PostingSummary.Compare(journal,First,[]));
+        journal.Decide([Key(First)],ReviewChoice.Shared);
+        vault.RestorePostedReview(directory.FullName);
+        journal.RefreshLedgerProtection();
+        Assert.Equal(new PostingSummary(Bank,Start,End,1,0,0,0,1,0,0),
+            PostingSummary.Compare(journal,First,vault.LedgerLines()));
+        vault.PostReviewed(journal,First,[Row]);
+        Register(journal,Second,Bank,Row,Row with { Row=2 });
+        journal.Link(Key(Second),Assert.Single(journal.Matches(Key(Second))).Movement);
+        journal.Decide([Key(Second)],ReviewChoice.Personal);
+        journal.Decide([Key(Second,2)],ReviewChoice.Excluded);
+        Assert.Equal(new PostingSummary(Bank,Start,End,1,1,1,1,0,1,1),
+            PostingSummary.Compare(journal,Second,vault.LedgerLines()));
+        Assert.Equal(ReviewChoice.Shared,Assert.Single(vault.LedgerLines()).Choice);
+        vault.PostReviewed(journal,Second,[Row,Row with { Row=2 }]);
+        Assert.Equal(new PostingSummary(Bank,Start,End,0,2,0,0,0,1,1),
+            PostingSummary.Compare(journal,Second,vault.LedgerLines()));
+    }
+
+    [Fact]
     public void LinkedReversedImportsDeduplicateButDistinctRowsAndSourcesRemain()
     {
         using var vault=new Vault(Database,key);

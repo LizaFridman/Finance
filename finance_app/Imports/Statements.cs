@@ -80,10 +80,17 @@ public static class Statements
     {
         using var zip=new ZipArchive(file,ZipArchiveMode.Read,true);
         if (zip.Entries.Count>400 || zip.Entries.Sum(x=>x.Length)>48000000 ||
-            zip.Entries.Any(x=>x.FullName.EndsWith("vbaProject.bin",StringComparison.OrdinalIgnoreCase)
+            zip.Entries.Any(x=>x.FullName.Contains('\\') || x.FullName.Split('/').Any(p=>p is "." or "..")
+                || x.FullName.EndsWith(".bin",StringComparison.OrdinalIgnoreCase)
+                || x.FullName.StartsWith("xl/connections.",StringComparison.OrdinalIgnoreCase)
+                || x.FullName.StartsWith("xl/queryTables/",StringComparison.OrdinalIgnoreCase)
                 || x.FullName.StartsWith("xl/externalLinks/",StringComparison.OrdinalIgnoreCase)) ||
             zip.Entries.Select(x=>x.FullName).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=zip.Entries.Count)
             throw new InvalidDataException("Unsupported workbook.");
+        foreach (var part in zip.Entries.Where(p=>p.FullName.EndsWith(".rels",StringComparison.OrdinalIgnoreCase)))
+            if (Xml(zip,part.FullName).Descendants().Attributes().Any(a =>
+                a.Name.LocalName == "TargetMode" && !a.Value.Equals("Internal", StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidDataException("External workbook relationship.");
         XNamespace ns="http://schemas.openxmlformats.org/spreadsheetml/2006/main";
         string Runs(XElement e)=>string.Concat(e.Descendants(ns+"t").Select(t=>t.Value));
         string[] strings=zip.GetEntry("xl/sharedStrings.xml")==null ? [] :
@@ -91,12 +98,14 @@ public static class Statements
         var sheets=zip.Entries.Where(x=>Regex.IsMatch(x.FullName,@"^xl/worksheets/sheet\d+\.xml$")).ToArray();
         var workbook=Xml(zip,"xl/workbook.xml");
         bool from1904=(bool?)workbook.Root?.Element(ns+"workbookPr")?.Attribute("date1904")??false;
-        if (sheets.Length!=workbook.Descendants(ns+"sheet").Count())
+        if (workbook.Root?.Name != ns+"workbook" || workbook.Descendants(ns+"externalReference").Any()
+            || sheets.Length!=workbook.Descendants(ns+"sheet").Count())
             throw new InvalidDataException("Unknown sheet layout.");
         List<Entry> entries=[];
         foreach (var part in sheets)
         {
-            int sheet=int.Parse(Regex.Match(part.Name,@"\d+").Value,Invariant);
+            if (!int.TryParse(Regex.Match(part.Name,@"\d+").Value, out int sheet) || sheet < 1 ||
+                part.Name != $"sheet{sheet}.xml") throw new InvalidDataException("Invalid sheet number.");
             bool header=false, totalSeen=false;
             long sum=0;
             int previousIndex=0;
@@ -115,10 +124,17 @@ public static class Statements
                     if (col is not ("A" or "B" or "E" or "F" or "G" or "H" or "I" or "J")) continue;
                     if(c.Element(ns+"f")!=null || (string?)c.Attribute("t")=="e")
                         throw new InvalidDataException("Formula or error requires review.");
+                    if (cells.ContainsKey(col) || c.Elements(ns+"v").Skip(1).Any() ||
+                        c.Elements(ns+"is").Skip(1).Any() || (c.Element(ns+"is") != null &&
+                        ((string?)c.Attribute("t") != "inlineStr" || c.Element(ns+"v") != null)))
+                        throw new InvalidDataException("Ambiguous workbook cell.");
                     string v=c.Element(ns+"v")?.Value??"";
                     cells.Add(col,Clean((string?)c.Attribute("t") switch
                     {
-                        "s"=>strings[int.Parse(v,Invariant)], "inlineStr"=>Runs(c), _=>v
+                        "s" when int.TryParse(v,NumberStyles.None,Invariant,out int pos) && pos<strings.Length=>strings[pos],
+                        "inlineStr" when c.Element(ns+"v")==null=>Runs(c),
+                        null or "n" or "str" or "d"=>v,
+                        _=>throw new InvalidDataException("Unsupported workbook cell.")
                     }));
                 }
                 string At(string k)=>cells.GetValueOrDefault(k,"");
@@ -165,6 +181,8 @@ public static class Statements
         using var reader=new StreamReader(file,Utf8,false,4096,true);
         var doc=new HtmlDocument { OptionMaxNestedChildNodes=100 };
         doc.LoadHtml(reader.ReadToEnd());
+        if (doc.DocumentNode.SelectSingleNode("//script|//object|//embed|//iframe|//input") != null)
+            throw new InvalidDataException("Unsupported active HTML content.");
         List<Entry> entries=[];
         bool found=false;
         long? previousBalance=null;

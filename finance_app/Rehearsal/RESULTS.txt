@@ -7,13 +7,13 @@ Date
 A Windows version, keyboard layout, display scaling
 B Windows version, keyboard layout, display scaling
 A1 Rehearsal title and fresh profile
-A2 Practice shortcuts, focus and cancellation
-A3 Three rows, dates and all decision keys
-A4 Restart retained decisions, cancelled save did not post
-A5 One posted statement, row history, selected archive and verified external backup summary
+A2 Mixed practice split, rounding, shortcuts, focus and cancellation
+A3 Three rows, dates, evidence filter, next pending and decision keys
+A4 Restart retained decisions, posting summary correct, cancelled save did not post
+A5 Ledger filters and totals, row history, selected archive and verified external backup summary
 B1 Separate computer, fresh profile, matching kit, no original or source profile
 B2 Wrong password rejected before confirmation, summary matched, No cancelled, Yes restored
-B3 Three amounts, decisions, dates, restored row history, Hebrew text and locked source
+B3 Three amounts, decisions, dates, filtered totals, restored row history, Hebrew text and locked source
 B4 Restart without transfer drive, archived review still available
 K  Visible focus, forward and reverse navigation, no mouse or focus traps on both PCs
 Failures or blockers by step, key pressed, expected and observed behavior

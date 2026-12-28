@@ -143,6 +143,7 @@ public partial class ReviewWindow : Window
             : "";
         SearchBox.Clear();
         Pending.IsChecked = false;
+        Overlap.SelectedIndex = 0;
         updating = false;
         RefreshRows();
     }
@@ -217,6 +218,10 @@ public partial class ReviewWindow : Window
             {
                 journal.RefreshLedgerProtection();
                 return LedgerPosting.Save(store, journal, preview, statement.Number, profile.Inbox);
+            }, posted =>
+            {
+                journal.RefreshLedgerProtection();
+                return PostingSummary.Compare(journal, statement.Digest, posted);
             }) { Owner = this };
             ledger.ShowDialog();
             if (ledger.ReviewReconciled)
@@ -253,6 +258,26 @@ public partial class ReviewWindow : Window
         if (!updating && Table != null && current != null) RefreshRows();
     }
 
+    void NextPending(object sender, RoutedEventArgs e)
+    {
+        if (!mapped || current == null) return;
+        var previous = (Table.SelectedItem as Line)?.Key;
+        updating = true;
+        SearchBox.Clear();
+        Overlap.SelectedIndex = 0;
+        updating = false;
+        RefreshRows();
+        var visible = Table.Items.Cast<Line>().ToArray();
+        int start = Array.FindIndex(visible, row => row.Key == previous) + 1;
+        var next = visible.Skip(start).Concat(visible.Take(start)).FirstOrDefault(row => row.Choice == ReviewChoice.Pending);
+        if (next != null)
+        {
+            SelectLine(next);
+            Table.CurrentItem = next;
+            Table.Focus();
+        }
+    }
+
     void RefreshRows()
     {
         if (current is not Statement statement) return;
@@ -262,11 +287,16 @@ public partial class ReviewWindow : Window
             return new Line(row,key,mapped ? journal.Choice(key) : ReviewChoice.Pending,
                 mapped && journal.Linked(key),mapped && journal.Possible(key));
         }).ToArray();
-        string query = SearchBox.Text.Trim();
+        string query = Household.Imports.Statements.Clean(SearchBox.Text);
         var visible = rows.Where(line => (!mapped || Pending.IsChecked != true || line.Choice == ReviewChoice.Pending)
+            && (Overlap.SelectedIndex != 1 || line.Possible)
+            && (Overlap.SelectedIndex != 2 || line.Linked)
             && line.Text.Contains(query,StringComparison.OrdinalIgnoreCase)).ToArray();
         Table.ItemsSource = visible;
-        Count.Text = mapped ? $"{visible.Length} shown · {rows.Count(line => line.Choice == ReviewChoice.Pending)} pending"
+        int pending = rows.Count(line => line.Choice == ReviewChoice.Pending);
+        Next.IsEnabled = mapped && pending > 0;
+        Overlap.IsEnabled = Pending.IsEnabled = mapped;
+        Count.Text = mapped ? $"{visible.Length}/{rows.Length} shown · {pending} pending"
             : $"{visible.Length} shown";
         SelectLine(visible.FirstOrDefault(line => line.Choice == ReviewChoice.Pending) ?? visible.FirstOrDefault());
     }
@@ -337,7 +367,7 @@ public partial class ReviewWindow : Window
 
     void LinkMatch(object sender, RoutedEventArgs e)
     {
-        if (!Ready() || Table.SelectedItems.Count != 1 || Table.SelectedItem is not Line row) return;
+        if (readOnly || !Ready() || Table.SelectedItems.Count != 1 || Table.SelectedItem is not Line row) return;
         if (Matches.SelectedItem is not Candidate candidate)
         {
             Notice.Text = "Select an earlier source row to link.";
@@ -350,7 +380,7 @@ public partial class ReviewWindow : Window
 
     void UnlinkMatch(object sender, RoutedEventArgs e)
     {
-        if (!Ready() || Table.SelectedItems.Count != 1 || Table.SelectedItem is not Line row ||
+        if (readOnly || !Ready() || Table.SelectedItems.Count != 1 || Table.SelectedItem is not Line row ||
             !journal.CanUnlink(row.Key) || !Save(() => journal.Link(row.Key,null))) return;
         RefreshRows();
         Notice.Text = "Link removed. The unlinked row is pending.";
@@ -425,7 +455,10 @@ public partial class ReviewWindow : Window
     internal int CheckLedgerReadiness()
     {
         if (!Ready() || ReadyToPost() || Post.IsEnabled) return 4;
-        SearchBox.Clear();
+        Overlap.SelectedIndex = 1;
+        if (Table.Items.Count != 0 || !Next.IsEnabled) return 9;
+        Next.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (SearchBox.Text.Length != 0 || Overlap.SelectedIndex != 0) return 10;
         if (Table.SelectedItem is not Line { Choice: ReviewChoice.Pending }) return 5;
         var personal = Actions.Children.OfType<Button>().First(button => Equals(button.Tag,"Personal"));
         personal.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

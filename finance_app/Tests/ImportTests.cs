@@ -39,6 +39,22 @@ public class ImportTests
     }
 
     [Theory]
+    [InlineData("script")]
+    [InlineData("iframe")]
+    [InlineData("object")]
+    public void RejectActiveBankFilesBeforePreview(string tag)
+    {
+        var bytes = Encoding.UTF8.GetBytes(InboxTests.Valid + $"<{tag}></{tag}>");
+        Assert.Throws<InvalidDataException>(() => Statements.Read(new MemoryStream(bytes)));
+    }
+
+    [Theory]
+    [InlineData("35.01₪",false,"relationship")]
+    [InlineData("35.01₪",false,"double value")]
+    [InlineData("35.01₪",false,"duplicate cell")]
+    [InlineData("35.01₪",false,"boolean")]
+    [InlineData("35.01₪",false,"bad string")]
+    [InlineData("35.01₪",false,"sheet alias")]
     [InlineData("35.01₪",true)]
     [InlineData("35.02₪",false)]
     [InlineData("",false)]
@@ -58,10 +74,11 @@ public class ImportTests
             }
             const string ns="http://schemas.openxmlformats.org/spreadsheetml/2006/main";
             if(variant=="external") Add("xl/externalLinks/externalLink1.xml","<link/>");
+            if(variant=="relationship") Add("_rels/.rels","<Relationships><Relationship TargetMode='External'/></Relationships>");
             Add("xl/workbook.xml",$"<workbook xmlns='{ns}'><sheets><sheet/><sheet/></sheets></workbook>");
             Add("xl/sharedStrings.xml",$"<sst xmlns='{ns}'><si><t>מכולת ABC</t></si></sst>");
             for(int i=1;i<=2;i++)
-                Add($"xl/worksheets/sheet{i}.xml",$"""
+                Add($"xl/worksheets/sheet{(variant=="sheet alias" && i==2?"01":i.ToString())}.xml",$"""
                     <worksheet xmlns="{ns}"><sheetData>
                     <row r="4"><c r="A4"><v>תאריך עסקה</v></c><c r="B4"><v>שם בית העסק</v></c>
                     <c r="F4"><v>סכום חיוב</v></c><c r="G4"><v>מטבע חיוב</v></c><c r="J4"><v>תאריך חיוב</v></c></row>
@@ -72,7 +89,14 @@ public class ImportTests
                     </sheetData></worksheet>
                     """.Replace("<v>35.01</v>",variant=="formula"?"<f>1+1</f><v>35.01</v>":"<v>35.01</v>")
                        .Replace("תאריך עסקה",variant=="wrong layout"?"לא ידוע":"תאריך עסקה")
-                       .Replace("F5",variant=="misplaced cell"?"F7":"F5"));
+                       .Replace("F5",variant=="misplaced cell"?"F7":"F5")
+                       .Replace("<v>0</v>",variant=="bad string"?"<v>1</v>":"<v>0</v>")
+                       .Replace("<v>35.01</v>",variant switch
+                       {
+                           "double value"=>"<v>35.01</v><v>1</v>",
+                           "duplicate cell"=>"<v>35.01</v></c><c r='F5'><v>1</v>",
+                           _=>"<v>35.01</v>"
+                       }).Replace("r=\"F5\"",variant=="boolean"?"r='F5' t='b'":"r='F5'"));
         }
         if(!valid)
         {

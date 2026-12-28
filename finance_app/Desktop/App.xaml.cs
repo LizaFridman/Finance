@@ -43,7 +43,7 @@ public partial class App : Application
                 using(var reopened=new MainWindow(profile,checking:true))
                     passed=passed && reopened.CheckLayout(true);
                 var ledger=new LedgerWindow(profile);
-                passed=passed && IsRehearsal(ledger) && ledger.CheckBackupControls();
+                passed=passed && IsRehearsal(ledger) && ledger.CheckBackupControls() && ledger.CheckFilters();
                 ledger.Close();
                 DateOnly start = new(2026, 11, 1);
                 var history = new MovementWindow(profile, "Bank 1 · 01 Nov 2026 · ₪-10.00 · Shared",

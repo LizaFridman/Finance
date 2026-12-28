@@ -38,6 +38,13 @@
      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
      <DockPanel Margin="0,0,0,8">
       <CheckBox x:Name="Pending" Content="Pending only" DockPanel.Dock="Right" VerticalAlignment="Center" Click="ChangeFilter"/>
+      <Button x:Name="Next" Content="_Next pending" DockPanel.Dock="Right" Padding="9,4" Click="NextPending"/>
+      <ComboBox x:Name="Overlap" AutomationProperties.Name="Evidence filter" DockPanel.Dock="Right"
+                Width="156" Margin="0,0,10,0" Padding="5" SelectedIndex="0" SelectionChanged="ChangeFilter">
+       <ComboBoxItem Content="All evidence"/>
+       <ComboBoxItem Content="Possible matches"/>
+       <ComboBoxItem Content="Linked rows"/>
+      </ComboBox>
       <TextBlock x:Name="Count" VerticalAlignment="Center" FontWeight="SemiBold"/>
       <TextBox x:Name="SearchBox" AutomationProperties.Name="Search descriptions" Margin="14,0" Padding="5" TextChanged="ChangeFilter"/>
      </DockPanel>

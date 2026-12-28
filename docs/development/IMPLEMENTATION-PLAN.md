@@ -79,6 +79,13 @@ Checked tasks have evidence in the registry. Dependencies identify the minimum p
 
 - [x] 2026-12-27. M05. Verify an encrypted backup on a temporary copy, inspect its contents before restoration and activate the checked copy only after confirmation. Reject working ledgers, incomplete journals, wrong passwords, damaged archives and occupied destinations. Test cancellation and drive disconnection. Human verification on PC A and restore on PC B remain open.
 
+**Pre-rehearsal checkpoint · 2026-12-28**
+
+- [x] M01/M02. Exercise fictional mixed purchases, odd-agora rounding, saved decisions, pending navigation and recovery in automated checks. Verify split conservation, repeated refunds and cycle-boundary repayments.
+- [x] M03/M04. Reject ambiguous cells, unsupported references, active HTML and inconsistent workbook parts in synthetic reader tests. Repeat private layout validation after rehearsal. Provider control totals and supported instalment fields still require confirmation.
+- [x] M05/M06. Show evidence filters and hidden pending work, compare the complete proposed post to saved identities and show filtered activity totals. Test both import orders, reimports, repeated purchases and restoration from the last good backup after failure.
+- [ ] Run the latest A1–A5, B1–B4 and K on two physical Windows PCs. Resolve failures before M07. No synthetic result certifies actual provider reference uniqueness, hardware recovery or user acceptance.
+
 ## Phase 3 — Replace the monthly handover
 
 - [ ] **M07 · History and reconciliation.** After M06, read the two prior workbooks as reviewed history and use the summaries as supporting evidence. Compare overlapping records and show unresolved differences. Confirm the latest agreed position once. Import historical rows for search without replaying them into opening debt. Keep rent repayments, current rent, reimbursements, refundable deposits and rounding credits distinct. Review unclear prior instalments once.

@@ -1,4 +1,4 @@
-# Finance implementation handoff · 2026-12-27
+# Finance implementation handoff · 2026-12-28
 
 [Start here](START-HERE.md) · [Active intent](../change-registry/entries/FIN-20261010-excel-mvp-b7e2.md) · [Roadmap](IMPLEMENTATION-PLAN.md) · [Usage and build](../../finance_app/README.md)
 
@@ -8,9 +8,16 @@
 
 ## Current Windows preview
 
-**Synthetic data only.** The user wants the latest preview for the upcoming rehearsal. Use the 27 December kit below for a new run. Do not mix versions within a run, replace older files, reset profiles or infer manual success. Record results by Kit-ID.
+**Synthetic data only.** Use the 28 December kit below for a new run. Do not mix versions within a run, replace older files, reset profiles or infer manual success. Record results by Kit-ID.
 
-### Latest rehearsal kit · 2026-12-27
+### Latest rehearsal kit · 2026-12-28
+
+- Local working tree after 4d57b81. On PC A open `finance_app/artifacts/Rehearsal/577a2e68aa494c74b2528af1d96046ad/Kit/READ-ME.txt` and use Start rehearsal.cmd. The fictional XLS stays on A. Transfer only Recovery-kit.zip and the full synthetic external backup folder to B. Use fresh test logins. Check the full Kit-ID against both result sheets and window titles. The ZIP hash is in the registry.
+- M01–M06. Try a mixed split in Practice (Alt+A then Alt+X), find hidden pending rows (Alt+N), check the entire posting summary and compare filtered ledger totals on both PCs (Alt+F resets filters). Check history, verification and cancelled restore as described in the guide. Practice amounts stay outside the posted ledger.
+- Locked restore and clean Release build, 78 regular tests, three compatibility phases, hidden standalone and extracted WPF checks, wrong-ID rejection, guide, manual and packaging checks passed. Synthetic tests used monthly, partial and annual exports in both orders, a failed backup and restoration. Existing kits were preserved. No install, release or live data change.
+- Physical rehearsal is the next prerequisite. Keep M07 and real records on hold. After passing, repeat private layout checks with the stricter reader and confirm provider totals and overlap evidence. No stable reference assumption or automatic matching. Monthly maintenance still needs fresh approval at readiness.
+
+### Earlier rehearsal kit · 2026-12-27
 
 - From the working tree after c1b5575, use `finance_app/artifacts/Rehearsal/e48209a62de14fd7a9c17871ae9f8825/` on PC A for a new run. Read Kit/READ-ME.txt, run Kit/Start rehearsal.cmd and open PC-A-only.xls from the parent folder. PC B gets Recovery-kit.zip and the complete synthetic backup directory only. Check the [registry](../change-registry/entries/FIN-20261010-excel-mvp-b7e2.md) for the ZIP hash. These ignored local builds do not travel through Git.
 - M01. Desktop startup and New-Kit.ps1 bind the rehearsal to its full ID, check Kit-ID.txt and isolate all kit launches under %LOCALAPPDATA%/HouseholdFinanceKits/<Kit-ID>. Results have the ID prefilled. Older kits are unchanged. Use fresh test logins.
