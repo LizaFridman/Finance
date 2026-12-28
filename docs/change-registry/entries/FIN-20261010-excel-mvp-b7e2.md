@@ -188,6 +188,8 @@ Historical planning documentation delivered on 2026-10-10. Its eight-file struct
 
 ## Integration and versions
 
+9247c21 on master contains the 28 December implementation and rehearsal updates. The fictional statement remains versioned as finance_app/Rehearsal/statement.html. No release or physical acceptance claimed.
+
 4d57b81 was pushed directly to origin/master and verified on 27 December. It contains the previous kit isolation, evidence history and backup verification work. The 28 December local preview has no assigned release.
 
 Windows preview implementation commit 4a2e9a7 on master. Pre-push rerun on the same sources passed locked restore, non-incremental Release build (zero warnings or errors), 19 tests and the self-contained Windows --self-check. No application release or version assigned.
@@ -298,3 +300,4 @@ Run A1–A5, B1–B4 and K on both physical PCs with the 28 December kit, includ
 - 2026-12-27. User requested further development ahead of rehearsal to exercise the latest preview. Earlier kits shared a rehearsal folder and direct launch selected the ordinary profile. The new kit isolates launches by ID. Added inspection of posted decisions and exact archived rows so both PCs can verify more than counts. Earlier kits remain untouched and their results cannot certify this build.
 - 2026-12-27. Continued on request. Previously a user had to approve a restore before verification and had no independent backup check in Ledger. Added a temporary verification copy and a summary before approval so the user can check the transfer on either PC and cancel safely. The latest kit replaces the earlier candidate for new runs only.
 - 2026-12-28. User requested independent implementation up to mandatory rehearsal. Added synthetic mixed split practice, reader checks, overlap navigation, a posting comparison and movement totals so the physical run can check classification and amounts before and after recovery. No manual acceptance inferred.
+- 2026-12-28. Prepared the requested repository handoff with remaining tasks, synthetic inputs, expected controls and fresh checkout instructions. Verified all 428 ZIP files against the local kit, the sample against its source and the package notices against the checkout. Keep generated backups and binaries local.
